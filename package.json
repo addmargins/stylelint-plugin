@@ -1,7 +1,7 @@
 {
   "name": "@addmargins/stylelint-plugin",
   "version": "0.0.0",
-  "description": "Stylelint rules that keep CSS on the 4-point grid and within WCAG 2.2.",
+  "description": "Stylelint rules for the 4-point grid and WCAG 2.2 Level A and AA.",
   "keywords": [
     "4pt-grid",
     "accessibility",
@@ -55,7 +55,7 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "stylelint": ">=18.0.0"
+    "stylelint": ">=16.0.0"
   },
   "devEngines": {
     "packageManager": {

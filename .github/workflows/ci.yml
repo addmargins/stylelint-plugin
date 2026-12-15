@@ -33,3 +33,8 @@ jobs:
       - run: pnpm exec vp check
       - run: pnpm exec vp test
       - run: pnpm exec vp pack
+
+      - name: Test the oldest supported Stylelint
+        run: |
+          pnpm add --save-dev stylelint@16.0.0
+          pnpm exec vp test
