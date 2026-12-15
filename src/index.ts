@@ -1,6 +1,7 @@
 import type { RulePlugin } from "./rule.ts";
+import resizeText from "./rules/resize-text.ts";
 import spacingGrid from "./rules/spacing-grid.ts";
 
-const plugins: Array<RulePlugin> = [spacingGrid];
+const plugins: Array<RulePlugin> = [spacingGrid, resizeText];
 
 export default plugins;
