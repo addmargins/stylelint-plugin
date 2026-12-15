@@ -56,6 +56,8 @@ const pseudosIn = (selector: Selector): Array<string> => {
 
 /** `:focus:not(:focus-visible)` is focus that does not come from the keyboard. */
 const hasKeyboardFocus = (selector: Selector): boolean =>
+  // Most selectors have no focus, and the checks below clone the selector.
+  /:focus/i.test(String(selector)) &&
   !pseudosIn(selector).some((pseudo) => /^:not\(.*:focus-visible/is.test(pseudo)) &&
   pseudosIn(withoutNegations(selector)).some((pseudo) =>
     /^:focus(?:-visible|-within)?$/i.test(pseudo),
@@ -64,9 +66,6 @@ const hasKeyboardFocus = (selector: Selector): boolean =>
 /** Each compound but the last ends with its combinator. */
 const compoundsOf = (selector: Selector): Array<Array<Node>> =>
   withoutNegations(selector).split((node) => node.type === "combinator");
-
-const hasPseudoClass = (compound: ReadonlyArray<Node>, name: RegExp): boolean =>
-  compound.some((node) => node.type === "pseudo" && name.test(node.value));
 
 const marksFocusInside = (compound: ReadonlyArray<Node>): boolean =>
   compound.some(
@@ -82,7 +81,7 @@ const isOutOfTabOrder = (node: Node): boolean =>
 const isKeyboardFocusedElement = (selector: Selector): boolean => {
   const subject = compoundsOf(selector).at(-1) ?? [];
   return (
-    hasPseudoClass(subject, /^:focus(?:-visible)?$/i) &&
+    subject.some((node) => node.type === "pseudo" && /^:focus(?:-visible)?$/i.test(node.value)) &&
     !subject.some((node) => selectorParser.isPseudoElement(node) || isOutOfTabOrder(node))
   );
 };

@@ -9,18 +9,15 @@ const borderOverlap = "-1px";
 
 const spacingProperty = /^(?:scroll-)?(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
-const arithmetic = /^[-+*%]$/;
-
-const isArgumentSeparator = (node: Node): boolean => node.type === "div" && node.value === ",";
+const arithmetic = /^[-+*/%]$/;
 
 const isArithmetic = (node: Node): boolean =>
-  (node.type === "div" && node.value === "/") ||
-  (node.type === "word" && arithmetic.test(node.value));
+  (node.type === "div" || node.type === "word") && arithmetic.test(node.value);
 
 const splitArguments = (nodes: ReadonlyArray<Node>): Array<Array<Node>> => {
   const groups: Array<Array<Node>> = [[]];
   for (const node of nodes) {
-    if (isArgumentSeparator(node)) {
+    if (node.type === "div" && node.value === ",") {
       groups.push([]);
     } else {
       groups.at(-1)?.push(node);
@@ -63,9 +60,9 @@ export default defineRule<{ rootFontSize: number }>({
 
       for (const word of standaloneWords(valueParser(raws.value?.raw ?? value).nodes)) {
         const dimension = valueParser.unit(word.value);
-        const unit = dimension ? dimension.unit.toLowerCase() : "";
-        const factor = pxPerUnit.get(unit);
-        if (!dimension || factor === undefined) {
+        const unit = dimension && dimension.unit.toLowerCase();
+        const factor = unit && pxPerUnit.get(unit);
+        if (!factor) {
           continue;
         }
 
