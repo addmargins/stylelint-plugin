@@ -24,7 +24,7 @@ export const lintRule = async (
   return result;
 };
 
-/** The source text that each report points at. */
+/** The source text that each report points at, without the semicolon that ends a declaration. */
 export const reportedText = (code: string, { warnings }: LintResult): Array<string> => {
   const lineStarts = [0];
   for (const line of code.split("\n")) {
@@ -32,7 +32,7 @@ export const reportedText = (code: string, { warnings }: LintResult): Array<stri
   }
   const offset = (line = 1, column = 1): number => (lineStarts[line - 1] ?? 0) + column - 1;
   return warnings.map(({ column, endColumn, endLine, line }) =>
-    code.slice(offset(line, column), offset(endLine, endColumn)),
+    code.slice(offset(line, column), offset(endLine, endColumn)).replace(/;$/, ""),
   );
 };
 

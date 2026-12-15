@@ -1,0 +1,189 @@
+import { describe, expect, test } from "vite-plus/test";
+import { lintRule, messages, reportedText } from "./lint.ts";
+
+const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
+  lintRule("focus-visible", code, settings);
+
+const accepts = async (code: string) => {
+  expect(messages(await lint(code))).toEqual([]);
+};
+
+const reports = async (code: string, declarations: Array<string>) => {
+  expect(reportedText(code, await lint(code))).toEqual(declarations);
+};
+
+describe("reports a focus style that removes the outline", () => {
+  test.each([
+    "outline: none",
+    "outline: 0",
+    "outline: 0px",
+    "outline: none !important",
+    "outline: 0 solid red",
+    "outline: 2px solid transparent",
+    "outline: initial",
+    "outline: unset",
+    "outline-style: none",
+    "outline-width: 0",
+  ])("%s", async (declaration) => {
+    await reports(`.a:focus { ${declaration} }`, [declaration]);
+    await reports(`.a { &:focus-visible { ${declaration} } }`, [declaration]);
+  });
+
+  test.each([
+    "outline: 2px solid red",
+    "outline: 2px solid rgb(0 0 0)",
+    "outline: auto",
+    "outline: var(--ring)",
+    "outline: revert",
+    "outline-color: red",
+    "outline-offset: 0",
+    "outline-style: dotted",
+  ])("but not %s", async (declaration) => {
+    await accepts(`.a:focus { ${declaration} }`);
+  });
+
+  test("when the removal is the last or the important outline", async () => {
+    await reports(".a:focus { outline: 1px solid; outline: none }", ["outline: none"]);
+    await accepts(".a:focus { outline: none; outline: 1px solid }");
+    await reports(".a:focus { outline: none !important; outline: 1px solid }", [
+      "outline: none !important",
+    ]);
+  });
+});
+
+describe("selectors", () => {
+  test.each([
+    ":focus",
+    ".form-control-plaintext:focus",
+    ".a:hover:focus",
+    ".a .b:focus",
+    ".a, .b:focus",
+    ".a:focus:not(.b)",
+  ])("reports %s", async (selector) => {
+    await reports(`${selector} { outline: none }`, ["outline: none"]);
+  });
+
+  test.each([
+    ".a",
+    ".a:hover",
+    ".a:focus-within",
+    ".a:focus .b",
+    ".a:focus::before",
+    ".a:not(:focus)",
+    ".a:focus:not(:focus-visible)",
+    String.raw`.focus\:a`,
+  ])("accepts %s", async (selector) => {
+    await accepts(`${selector} { outline: none }`);
+  });
+});
+
+describe("another style in the same block", () => {
+  test.each([
+    "box-shadow: 0 0 0 2px blue",
+    "border-color: var(--accent)",
+    "border-bottom: 2px solid",
+    "background: #eee",
+    "background-color: Highlight",
+    "color: red",
+    "text-decoration: underline",
+    "text-shadow: 0 0 1px",
+    "fill: red",
+    "stroke-width: 2px",
+    "filter: brightness(0.9)",
+    "opacity: 0.8",
+    "transform: scale(1.1)",
+    "scale: 1.1",
+    "translate: 0 1px",
+    "font-weight: bold",
+    "--ring: 2px",
+  ])("accepts %s", async (declaration) => {
+    await accepts(`.a:focus { outline: none; ${declaration} }`);
+  });
+
+  test.each([
+    "box-shadow: none",
+    "border: 0",
+    "border-width: 0px",
+    "background: transparent",
+    "color: inherit",
+    "color: unset",
+    "text-decoration: initial",
+    "--ring: none",
+    "cursor: pointer",
+    "outline-offset: 2px",
+  ])("does not count %s", async (declaration) => {
+    await reports(`.a:focus { outline: none; ${declaration} }`, ["outline: none"]);
+  });
+});
+
+describe("another rule in the file", () => {
+  test.each([
+    ".checkbox, .switch { &:focus-visible { outline: none; } &:focus-visible::before { outline: 2px solid var(--color-focus); } }",
+    ".toolbar { &:has(.toolbar-input:focus-visible) { outline: 2px solid var(--c); } } .toolbar-input { &:focus-visible { outline: none; } }",
+    ".search-input:focus-within { border-color: var(--accent); } .search-input input:focus-visible { outline: none; }",
+    ":focus { outline: none; } :focus-visible { outline: 2px dotted #333; }",
+    ".a:focus { outline: none } .a:focus { box-shadow: 0 0 2px }",
+    ".a:focus { outline: none } .b .a:focus-visible { box-shadow: 0 0 2px }",
+    "input:focus { outline: none } input:focus + .box { border-color: red }",
+    'input[type="radio"]:focus { outline: none } input[type=radio]:focus-visible { color: red }',
+    ":is(h1, h2):focus { outline: none } :is(h1, h2):focus-visible { color: red }",
+    ".a :focus { outline: none } .a :focus-visible { outline: 1px solid }",
+    ".a:focus { outline: none; @media (forced-colors: active) { outline: 1px solid } }",
+    ".form .field.large input:focus { outline: none } .field:focus-within { color: red }",
+  ])("accepts %s", async (code) => {
+    await accepts(code);
+  });
+
+  test.each([
+    [
+      "another element",
+      ".form-control-plaintext:focus { outline: 0 } .form-control:focus { color: red }",
+    ],
+    ["part of the compound", ".a.b:focus { outline: 0 } .a:focus-visible { color: red }"],
+    ["part of the list", ".a:focus, .b:focus { outline: 0 } .a:focus-visible { color: red }"],
+    ["a style without focus", ".a:focus { outline: 0 } .a:hover { color: red }"],
+    ["a negated focus", ".a:focus { outline: 0 } .a:not(:focus) { color: red }"],
+    ["a negated name", ".a:focus { outline: 0 } .b:focus:not(.a) { color: red }"],
+    ["pointer focus", ".a:focus { outline: 0 } .a:focus:not(:focus-visible) { color: red }"],
+    ["another removal", ".a:focus { outline: 0 } .a:focus-visible { box-shadow: none }"],
+    ["a bare focus rule", ".a:focus { outline: 0 } :focus-visible { color: red }"],
+    ["one element for a bare focus", ":focus { outline: 0 } .a:focus { color: red }"],
+    [
+      "a container of other elements",
+      ".a input:focus { outline: 0 } .b:focus-within { top: 0; color: red }",
+    ],
+    [
+      "a sibling with focus within",
+      ".a + input:focus { outline: 0 } .a:focus-within { color: red }",
+    ],
+    ["keyframes", ".a:focus { outline: 0 } @keyframes x { from { color: red } }"],
+  ])("does not count %s", async (_reason, code) => {
+    await reports(code, ["outline: 0"]);
+  });
+});
+
+test("reports each rule that removes the outline", async () => {
+  await reports(".a:focus { outline: none } .b:focus { outline: 0 }", [
+    "outline: none",
+    "outline: 0",
+  ]);
+});
+
+test.each([
+  ["%placeholder:focus { outline: none }", 1],
+  [".a { #{$self}:focus { outline: none } &__b:focus { outline: none } }", 2],
+  [".a { &-b:focus { outline: none } } .a-b:focus-visible { color: red }", 0],
+  ["// c\n.a, // c\n.b:focus { outline: none; // c\n margin: { top: 4px } }", 1],
+  [".a-#{$x}:focus, .#{$y} { outline: none }", 1],
+  ["#{$a, $b}:focus { outline: none }", 1],
+  ["outline: none; @include x { &:focus { outline: none } }", 1],
+  [".a:focus { outline: $none }", 0],
+])("reads %j in SCSS", async (code, count) => {
+  expect(messages(await lint(code, { scss: true }))).toHaveLength(count);
+});
+
+test("message", async () => {
+  expect(messages(await lint(".card { .b, &:focus { outline: none } }"))).toEqual([
+    '".card:focus" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow. WCAG 2.2 SC 2.4.7 (AA), F78 (addmargins/focus-visible)',
+  ]);
+});
