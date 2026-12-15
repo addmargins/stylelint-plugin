@@ -11,7 +11,6 @@ describe("accepts", () => {
     "padding: 0px 8px 12px 400px",
     "margin: -8px auto",
     "margin: -1px",
-    "margin-left: -0.0625rem",
     "margin: 0.25rem 1rem",
     "padding: 8PX",
     "gap: min(8px, 2vw)",
@@ -28,6 +27,7 @@ describe("reports", () => {
     ["padding: 2px", ["2px"]],
     ["padding: 10px", ["10px"]],
     ["margin: -2px", ["-2px"]],
+    ["margin: -0.0625rem", ["-0.0625rem"]],
     ["margin: 4px 6px 8px 10px", ["6px", "10px"]],
     ["margin : 0.375rem", ["0.375rem"]],
     ["padding: 6PX", ["6PX"]],
@@ -96,6 +96,7 @@ describe("ignores a value that the file does not decide", () => {
     "padding: (6px * 2)",
     "padding: math.div(6px, 2)",
     "padding: @x",
+    "padding: ~'6px'",
   ])("%s in SCSS", async (declaration) => {
     expect(messages(await lint(`a { ${declaration} }`, { scss: true }))).toEqual([]);
   });
@@ -124,7 +125,7 @@ describe("message", () => {
 describe("rootFontSize", () => {
   const options = { rootFontSize: 10 };
 
-  test.each(["0.4rem", "0.8rem", "1.2rem", "2.8rem", "-0.1rem"])("accepts %s", async (value) => {
+  test.each(["0.4rem", "0.8rem", "1.2rem", "2.8rem"])("accepts %s", async (value) => {
     expect(messages(await lint(`a { margin: ${value} }`, { options }))).toEqual([]);
   });
 

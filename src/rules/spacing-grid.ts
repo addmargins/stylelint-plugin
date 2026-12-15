@@ -6,6 +6,9 @@ const defaultRootFontSize = 16;
 // Absorbs float error in rem and the rounding of the suggested values.
 const tolerancePx = 0.01;
 
+// Overlaps a 1px border or hides content visually; it is not a gap.
+const borderOverlap = "-1px";
+
 const spacingProperty = /^(?:scroll-)?(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
 const arithmetic = /^[-+*%]$/;
@@ -71,9 +74,7 @@ export default defineRule<{ rootFontSize: number }>({
 
         const px = Number(dimension.number) * factor;
         const isOnGrid = Math.abs(px - Math.round(px / gridPx) * gridPx) < tolerancePx;
-        // -1px overlaps a 1px border or hides content visually; it is not a gap.
-        const isOverlap = Math.abs(px + 1) < tolerancePx;
-        if (isOnGrid || isOverlap) {
+        if (isOnGrid || word.value.toLowerCase() === borderOverlap) {
           continue;
         }
 
