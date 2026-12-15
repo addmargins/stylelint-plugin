@@ -4,7 +4,6 @@ import { defineRule } from "../rule.ts";
 const orientationQuery = /\(\s*orientation\s*:\s*(?:portrait|landscape)\s*\)/i;
 const rotationProperty = /^(?:rotate|transform)$/i;
 const zRotationFunction = /^rotate(?:z|3d)?$/i;
-// No axis (the default is z), the `z` keyword, or a vector along z.
 const zAxis = /^(?:z|0 0 (?!0$).+|)$/i;
 
 const unitsPerTurn = new Map([
@@ -13,13 +12,11 @@ const unitsPerTurn = new Map([
   ["rad", 2 * Math.PI],
   ["turn", 1],
 ]);
-// Accepts a rounded radian value, such as 1.57rad.
-const toleranceInTurns = 0.001;
+const roundingToleranceInTurns = 0.001;
 
 const isQuarterTurn = (turns: number): boolean =>
-  Math.abs((Math.abs(turns) % 0.5) - 0.25) < toleranceInTurns;
+  Math.abs((Math.abs(turns) % 0.5) - 0.25) < roundingToleranceInTurns;
 
-/** Reads `<angle>` and `<axis>`, which `rotate` and the rotate functions share. */
 const isQuarterTurnAroundZ = (nodes: ReadonlyArray<Node>): boolean => {
   const axis: Array<string> = [];
   let turns = 0;

@@ -9,7 +9,6 @@ const mathFunction = /^(?:calc|min|max|clamp|)$/i;
 const operator = /^[-+*/]$/;
 const screenFeature = /\b(?:width|height|aspect-ratio|orientation)\b/i;
 
-/** The unit of each number, or `undefined` for a part whose unit the file does not show. */
 const units = (nodes: ReadonlyArray<Node>): Array<string | undefined> =>
   nodes.flatMap((node) => {
     if (node.type === "function") {

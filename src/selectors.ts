@@ -2,7 +2,6 @@ import type { ChildNode, Declaration, Root } from "postcss";
 import selectorParser, { type Selector } from "postcss-selector-parser";
 
 export interface StyleBlock {
-  /** With nesting resolved. */
   readonly selectors: ReadonlyArray<Selector>;
   readonly declarations: ReadonlyArray<Declaration>;
 }
@@ -35,7 +34,6 @@ const resolve = (selector: string, parents?: ReadonlyArray<Selector>): Array<Sel
     : children;
 };
 
-/** Declarations in an at-rule inside a rule form a block of their own with the rule's selectors. */
 const collectBlocks = (
   nodes: ReadonlyArray<ChildNode>,
   selectors?: ReadonlyArray<Selector>,
@@ -64,7 +62,6 @@ export const winningDeclaration = (
   return matches.findLast(({ important }) => important) ?? matches.at(-1);
 };
 
-/** What `:not()` names is what the selector does not match. */
 export const withoutNegations = (selector: Selector): Selector => {
   const copy = selector.clone();
   copy.walkPseudos((pseudo) => {

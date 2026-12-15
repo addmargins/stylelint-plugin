@@ -3,10 +3,8 @@ import { defineRule } from "../rule.ts";
 
 const gridPx = 4;
 const defaultRootFontSize = 16;
-// Absorbs float error in rem and the rounding of the suggested values.
-const tolerancePx = 0.01;
+const roundingTolerancePx = 0.01;
 
-// Overlaps a 1px border or hides content visually; it is not a gap.
 const borderOverlap = "-1px";
 
 const spacingProperty = /^(?:scroll-)?(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
@@ -31,7 +29,6 @@ const splitArguments = (nodes: ReadonlyArray<Node>): Array<Array<Node>> => {
   return groups;
 };
 
-/** Words that are a whole spacing value, not an operand of an expression. */
 const standaloneWords = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
   splitArguments(nodes)
     .filter((group) => !group.some(isArithmetic))
@@ -73,7 +70,7 @@ export default defineRule<{ rootFontSize: number }>({
         }
 
         const px = Number(dimension.number) * factor;
-        const isOnGrid = Math.abs(px - Math.round(px / gridPx) * gridPx) < tolerancePx;
+        const isOnGrid = Math.abs(px - Math.round(px / gridPx) * gridPx) < roundingTolerancePx;
         if (isOnGrid || word.value.toLowerCase() === borderOverlap) {
           continue;
         }

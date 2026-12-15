@@ -21,7 +21,6 @@ const pxPerUnit = new Map([
   ["rem", 16],
 ]);
 
-/** Declarations that put other paint than the two colors behind or in the text. */
 const otherPaint: ReadonlyArray<{ readonly property: RegExp; readonly value: RegExp }> = [
   { property: /^background-image$/i, value: /^(?!none$)/i },
   { property: /^(?:-webkit-)?background-clip$/i, value: /\btext\b/i },
@@ -56,8 +55,7 @@ const hasOtherPaint = (block: StyleBlock): boolean => {
   );
 };
 
-/** Without its own font size, a block inherits a size that the file does not show. */
-const isNormalSize = (block: StyleBlock): boolean => {
+const isKnownNormalSize = (block: StyleBlock): boolean => {
   const size = valueParser.unit(winningDeclaration(block, /^font(?:-size)?$/i)?.value ?? "");
   const factor = size && pxPerUnit.get(size.unit.toLowerCase());
   if (!factor) {
@@ -95,15 +93,14 @@ export default defineRule({
         continue;
       }
 
-      const [minimum, text] = isNormalSize(block)
+      const [minimum, text] = isKnownNormalSize(block)
         ? [normalTextMinimum, "Text of this size"]
         : [largeTextMinimum, "Text of any size"];
       if (ratio < minimum) {
-        // Rounding up could print a failing ratio as the minimum.
-        const shownRatio = (Math.floor(ratio * 100) / 100).toFixed(2);
+        const flooredRatio = (Math.floor(ratio * 100) / 100).toFixed(2);
         report(
           foreground,
-          `"${foreground.value}" on "${background.value}" has a contrast of ${shownRatio}:1. ${text} needs at least ${minimum}:1.`,
+          `"${foreground.value}" on "${background.value}" has a contrast of ${flooredRatio}:1. ${text} needs at least ${minimum}:1.`,
         );
       }
     }

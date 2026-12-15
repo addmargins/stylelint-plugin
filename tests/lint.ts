@@ -24,7 +24,6 @@ export const lintRule = async (
   return result;
 };
 
-/** The source text that each report points at, without the semicolon that ends a declaration. */
 export const reportedText = (code: string, { warnings }: LintResult): Array<string> => {
   const lineStarts = [0];
   for (const line of code.split("\n")) {

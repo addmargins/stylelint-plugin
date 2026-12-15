@@ -4,8 +4,6 @@ import { lintRule, messages, reportedText } from "./lint.ts";
 const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
   lintRule("contrast-minimum", code, settings);
 
-// On white, #777 has 4.47:1 and #999 has 2.84:1.
-
 describe("reports colors below 3:1 at any size", () => {
   test.each([
     "color: #999; background: #fff",

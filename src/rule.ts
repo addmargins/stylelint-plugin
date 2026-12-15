@@ -2,7 +2,6 @@ import type { Declaration, Root } from "postcss";
 import stylelint from "stylelint";
 
 export interface Basis {
-  // Level AAA is not representable on purpose.
   readonly label: "4pt grid" | `WCAG 2.2 SC ${string} (${"A" | "AA"})${"" | `, ${string}`}`;
   readonly url: string;
 }

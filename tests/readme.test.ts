@@ -4,7 +4,6 @@ import plugins from "../src/index.ts";
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
-/** The source cell of each row in the rule table, by rule name. */
 const sources = new Map(
   readme
     .split("\n")
