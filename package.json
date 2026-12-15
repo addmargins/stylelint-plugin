@@ -1,16 +1,23 @@
 {
   "name": "@addmargins/stylelint-plugin",
   "version": "0.0.0",
-  "description": "A starter for creating a TypeScript package.",
-  "homepage": "https://github.com/author/library#readme",
+  "description": "Stylelint rules that keep CSS on the 4-point grid and within WCAG 2.2.",
+  "keywords": [
+    "4pt-grid",
+    "accessibility",
+    "css",
+    "stylelint",
+    "stylelint-config",
+    "stylelint-plugin",
+    "wcag"
+  ],
   "bugs": {
-    "url": "https://github.com/author/library/issues"
+    "url": "https://github.com/addmargins/stylelint-plugin/issues"
   },
-  "license": "MIT",
-  "author": "Author Name <author.name@mail.com>",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/author/library.git"
+    "url": "git+https://github.com/addmargins/stylelint-plugin.git"
   },
   "files": [
     "dist"
@@ -31,11 +38,23 @@
     "prepublishOnly": "vp run build",
     "prepare": "vp config"
   },
+  "dependencies": {
+    "culori": "^4.0.2",
+    "postcss-selector-parser": "^7.2.1",
+    "postcss-value-parser": "^4.2.0"
+  },
   "devDependencies": {
     "@addmargins/oxlint-config": "^0.3.0",
+    "@types/culori": "^4.0.1",
     "@types/node": "^26.6.5",
+    "postcss": "^8.5.35",
+    "postcss-scss": "^4.0.9",
+    "stylelint": "^18.2.0",
     "typescript": "^7.0.2",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "stylelint": ">=18.0.0"
   },
   "devEngines": {
     "packageManager": {
@@ -43,5 +62,8 @@
       "version": "12.29.0",
       "onFail": "download"
     }
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
