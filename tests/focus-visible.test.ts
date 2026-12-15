@@ -172,6 +172,30 @@ describe("another rule in the file", () => {
   });
 });
 
+describe("a mixin, whose styles the file does not show", () => {
+  test.each([
+    ".a:focus { outline: none; @include ring; }",
+    ".a:focus { @include ring($color: red); outline: none }",
+    ".a:focus { outline: none; @apply ring-2 ring-blue-500; }",
+    ".a:focus { outline: none; @extend %ring; }",
+    ".a:focus { outline: none } .a:focus-visible { @include ring; }",
+    ".a { &:focus { outline: none } &:focus-visible { @apply ring-2; } }",
+    ".a:focus { outline: none; @media (min-width: 1px) { @include ring; } }",
+  ])("accepts %s", async (code) => {
+    expect(messages(await lint(code, { scss: true }))).toEqual([]);
+  });
+
+  test.each([
+    ".a:focus { outline: none } .b:focus { @include ring; }",
+    ".a:focus { outline: none } .a:hover { @include ring; }",
+    ".a { @include ring; &:focus { outline: none } }",
+    "@include ring; .a:focus { outline: none }",
+    ".a:focus { outline: none; @include dark { margin: 0 } }",
+  ])("reports %s", async (code) => {
+    expect(messages(await lint(code, { scss: true }))).toHaveLength(1);
+  });
+});
+
 test("reports each rule that removes the outline", async () => {
   await reports(".a:focus { outline: none } .b:focus { outline: 0 }", [
     "outline: none",

@@ -42,7 +42,9 @@ const isIndicator = ({ prop, value }: Declaration): boolean => {
 const showsIndicator = (block: StyleBlock): boolean => {
   const outline = winningDeclaration(block, outlineProperty);
   return (
-    (outline !== undefined && !removesOutline(outline)) || block.declarations.some(isIndicator)
+    block.hasMixin ||
+    (outline !== undefined && !removesOutline(outline)) ||
+    block.declarations.some(isIndicator)
   );
 };
 

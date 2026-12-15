@@ -4,6 +4,8 @@ import selectorParser, { type Selector } from "postcss-selector-parser";
 export interface StyleBlock {
   readonly selectors: ReadonlyArray<Selector>;
   readonly declarations: ReadonlyArray<Declaration>;
+  /** An at-rule without a body, such as `@include` or `@apply`, adds styles the file does not show. */
+  readonly hasMixin: boolean;
 }
 
 const parse = (selector: string): Array<Selector> => {
@@ -39,6 +41,7 @@ const collectBlocks = (
   selectors?: ReadonlyArray<Selector>,
 ): Array<StyleBlock> => {
   const declarations = nodes.filter((node) => node.type === "decl");
+  const hasMixin = nodes.some((node) => node.type === "atrule" && !node.nodes);
   const nested = nodes.flatMap((node) => {
     if (node.type === "rule") {
       return collectBlocks(node.nodes, resolve(node.selector, selectors));
@@ -47,8 +50,8 @@ const collectBlocks = (
       ? collectBlocks(node.nodes, selectors)
       : [];
   });
-  return selectors && selectors.length > 0 && declarations.length > 0
-    ? [{ declarations, selectors }, ...nested]
+  return selectors && selectors.length > 0 && (declarations.length > 0 || hasMixin)
+    ? [{ declarations, hasMixin, selectors }, ...nested]
     : nested;
 };
 
