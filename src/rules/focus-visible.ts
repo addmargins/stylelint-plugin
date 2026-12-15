@@ -68,21 +68,25 @@ const compoundsOf = (selector: Selector): Array<Array<Node>> =>
 const hasPseudoClass = (compound: ReadonlyArray<Node>, name: RegExp): boolean =>
   compound.some((node) => node.type === "pseudo" && name.test(node.value));
 
-/** `:focus-within`, or `:has()` with a focus selector in it. */
 const marksFocusInside = (compound: ReadonlyArray<Node>): boolean =>
   compound.some(
     (node) => node.type === "pseudo" && /^:(?:focus-within$|has\(.*:focus)/is.test(String(node)),
   );
 
-const isFocusedElement = (selector: Selector): boolean => {
+/** `tabindex="-1"` takes an element out of the keyboard order. */
+const isOutOfTabOrder = (node: Node): boolean =>
+  node.type === "attribute" &&
+  node.attribute.toLowerCase() === "tabindex" &&
+  node.value?.trim() === "-1";
+
+const isKeyboardFocusedElement = (selector: Selector): boolean => {
   const subject = compoundsOf(selector).at(-1) ?? [];
   return (
     hasPseudoClass(subject, /^:focus(?:-visible)?$/i) &&
-    !subject.some((node) => selectorParser.isPseudoElement(node))
+    !subject.some((node) => selectorParser.isPseudoElement(node) || isOutOfTabOrder(node))
   );
 };
 
-/** The classes, ids, types, and attributes, also those in `:is()` and `:has()`. */
 const namesIn = (nodes: ReadonlyArray<Node>): Array<string> =>
   nodes.flatMap((node) => {
     if (node.type === "attribute") {
@@ -97,7 +101,6 @@ const namesIn = (nodes: ReadonlyArray<Node>): Array<string> =>
 const includesAll = (names: ReadonlyArray<string>, required: ReadonlyArray<string>): boolean =>
   required.every((name) => names.includes(name));
 
-/** Whether a rule for `shown` marks the element of `hidden` while that element has focus. */
 const showsFocusOf = (shown: Selector, hidden: Selector): boolean => {
   const shownCompounds = compoundsOf(shown);
   const hiddenCompounds = compoundsOf(hidden);
@@ -140,7 +143,7 @@ export default defineRule({
       const hidden = block.selectors.find(
         (selector) =>
           hasKeyboardFocus(selector) &&
-          isFocusedElement(selector) &&
+          isKeyboardFocusedElement(selector) &&
           !shown.some((other) => showsFocusOf(other, selector)),
       );
       if (hidden) {

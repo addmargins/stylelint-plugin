@@ -59,6 +59,8 @@ describe("selectors", () => {
     ".a .b:focus",
     ".a, .b:focus",
     ".a:focus:not(.b)",
+    '[tabindex="0"]:focus',
+    '[tabindex="-1"] .a:focus',
   ])("reports %s", async (selector) => {
     await reports(`${selector} { outline: none }`, ["outline: none"]);
   });
@@ -72,6 +74,8 @@ describe("selectors", () => {
     ".a:not(:focus)",
     ".a:focus:not(:focus-visible)",
     String.raw`.focus\:a`,
+    '[tabindex="-1"]:focus',
+    "main[tabindex='-1']:focus-visible",
   ])("accepts %s", async (selector) => {
     await accepts(`${selector} { outline: none }`);
   });
