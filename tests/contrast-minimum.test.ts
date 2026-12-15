@@ -132,6 +132,11 @@ describe("inactive components", () => {
   });
 });
 
+test("accepts a shape in one color, but not a faint difference", async () => {
+  expect(messages(await lint("a { color: #0b0c0c; background: rgb(11 12 12) }"))).toEqual([]);
+  expect(messages(await lint("a { color: #0b0c0c; background: #0b0c0d }"))).toHaveLength(1);
+});
+
 test("does not combine colors of different blocks", async () => {
   expect(messages(await lint("a { color: #999 } a { background: #fff }"))).toEqual([]);
   expect(messages(await lint("a { color: #999; &:hover { background: #fff } }"))).toEqual([]);
@@ -154,7 +159,7 @@ describe("message", () => {
     ],
   ])("%s", async (declarations, message) => {
     expect(messages(await lint(`a { ${declarations} }`))).toEqual([
-      `${message} WCAG 2.2 SC 1.4.3 (AA) (addmargins/contrast-minimum)`,
+      `${message} Source: WCAG 2.2 SC 1.4.3 (AA) (addmargins/contrast-minimum)`,
     ]);
   });
 });

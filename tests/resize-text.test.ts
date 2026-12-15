@@ -79,6 +79,6 @@ describe("media queries", () => {
 
 test("message", async () => {
   expect(messages(await lint("a { font-size: 5vw }"))).toEqual([
-    '"5vw" sizes text in viewport units only, so zoom cannot enlarge it. Add a rem or em term, such as calc(1rem + 2vw). WCAG 2.2 SC 1.4.4 (AA), F94 (addmargins/resize-text)',
+    '"5vw" sizes text in viewport units only, so zoom cannot enlarge it. Add a rem or em term, such as calc(1rem + 2vw). Source: WCAG 2.2 SC 1.4.4 (AA), F94 (addmargins/resize-text)',
   ]);
 });

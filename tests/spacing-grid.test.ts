@@ -117,7 +117,7 @@ describe("message", () => {
     ["gap: 0.375rem", '"0.375rem" (6px) in "gap" is off the 4px grid. Use 0.25rem or 0.5rem.'],
   ])("%s", async (declaration, message) => {
     expect(messages(await lint(`a { ${declaration} }`))).toEqual([
-      `${message} 4pt grid (addmargins/spacing-grid)`,
+      `${message} Source: 4pt grid (addmargins/spacing-grid)`,
     ]);
   });
 });
@@ -131,7 +131,7 @@ describe("rootFontSize", () => {
 
   test("names the neighbours in the project's rem", async () => {
     expect(messages(await lint("a { margin: 1rem }", { options }))).toEqual([
-      '"1rem" (10px) in "margin" is off the 4px grid. Use 0.8rem or 1.2rem. 4pt grid (addmargins/spacing-grid)',
+      '"1rem" (10px) in "margin" is off the 4px grid. Use 0.8rem or 1.2rem. Source: 4pt grid (addmargins/spacing-grid)',
     ]);
   });
 

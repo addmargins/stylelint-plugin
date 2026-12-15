@@ -90,6 +90,11 @@ export default defineRule({
       }
 
       const ratio = wcagContrast(textColor, backgroundColor);
+      // Text in the color of its background is a shape. SC 1.4.3 exempts text that nobody can see.
+      if (ratio === 1) {
+        continue;
+      }
+
       const [minimum, text] = isNormalSize(block)
         ? [normalTextMinimum, "Text of this size"]
         : [largeTextMinimum, "Text of any size"];

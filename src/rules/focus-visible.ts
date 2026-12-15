@@ -68,6 +68,12 @@ const compoundsOf = (selector: Selector): Array<Array<Node>> =>
 const hasPseudoClass = (compound: ReadonlyArray<Node>, name: RegExp): boolean =>
   compound.some((node) => node.type === "pseudo" && name.test(node.value));
 
+/** `:focus-within`, or `:has()` with a focus selector in it. */
+const marksFocusInside = (compound: ReadonlyArray<Node>): boolean =>
+  compound.some(
+    (node) => node.type === "pseudo" && /^:(?:focus-within$|has\(.*:focus)/is.test(String(node)),
+  );
+
 const isFocusedElement = (selector: Selector): boolean => {
   const subject = compoundsOf(selector).at(-1) ?? [];
   return (
@@ -107,7 +113,7 @@ const showsFocusOf = (shown: Selector, hidden: Selector): boolean => {
   return (
     includesAll(shownNames, subjectNames) ||
     shownCompounds
-      .filter((compound) => hasPseudoClass(compound, /^:focus-within$/i))
+      .filter(marksFocusInside)
       .some((container) =>
         ancestors.some((ancestor) => includesAll(namesIn(ancestor), namesIn(container))),
       )

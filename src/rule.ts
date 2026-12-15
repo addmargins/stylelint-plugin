@@ -36,7 +36,7 @@ export const defineRule = <Options extends object>({
 }: RuleDefinition<Options>): RulePlugin => {
   const ruleName = `addmargins/${name}`;
   const messages = stylelint.utils.ruleMessages(ruleName, {
-    rejected: (problem: string) => `${problem} ${basis.label}`,
+    rejected: (problem: string) => `${problem} Source: ${basis.label}`,
   });
 
   const rule = Object.assign(

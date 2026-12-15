@@ -130,6 +130,7 @@ describe("another rule in the file", () => {
     ".a :focus { outline: none } .a :focus-visible { outline: 1px solid }",
     ".a:focus { outline: none; @media (forced-colors: active) { outline: 1px solid } }",
     ".form .field.large input:focus { outline: none } .field:focus-within { color: red }",
+    ".field input:focus-visible { outline: none } .field:has(:focus-visible) { outline: 1px solid }",
   ])("accepts %s", async (code) => {
     await accepts(code);
   });
@@ -151,6 +152,10 @@ describe("another rule in the file", () => {
     [
       "a container of other elements",
       ".a input:focus { outline: 0 } .b:focus-within { top: 0; color: red }",
+    ],
+    [
+      "another container that has focus in it",
+      ".a input:focus { outline: 0 } .b:has(:focus-visible) { color: red }",
     ],
     [
       "a sibling with focus within",
@@ -191,7 +196,7 @@ describe("message", () => {
     [".a, .b { .card &:focus { outline: none } }", ".card .a:focus"],
   ])("%s", async (code, selector) => {
     expect(messages(await lint(code))).toEqual([
-      `"${selector}" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow. WCAG 2.2 SC 2.4.7 (AA), F78 (addmargins/focus-visible)`,
+      `"${selector}" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow. Source: WCAG 2.2 SC 2.4.7 (AA), F78 (addmargins/focus-visible)`,
     ]);
   });
 });

@@ -80,7 +80,7 @@ describe("media queries", () => {
 test("message", async () => {
   expect(messages(await lint("@media (orientation: portrait) { html { rotate: 90deg } }"))).toEqual(
     [
-      '"rotate: 90deg" in "@media (orientation: portrait)" locks the content to one orientation. Remove the rotation. WCAG 2.2 SC 1.3.4 (AA), ACT b33eff (addmargins/orientation)',
+      '"rotate: 90deg" in "@media (orientation: portrait)" locks the content to one orientation. Remove the rotation. Source: WCAG 2.2 SC 1.3.4 (AA), ACT b33eff (addmargins/orientation)',
     ],
   );
 });
