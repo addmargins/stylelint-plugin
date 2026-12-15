@@ -25,6 +25,7 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.mjs",
+    "./recommended": "./dist/recommended.mjs",
     "./package.json": "./package.json"
   },
   "publishConfig": {
