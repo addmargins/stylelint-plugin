@@ -24,7 +24,8 @@ const nest = (child: Selector, parent: Selector): string => {
     hasReference = true;
     reference.replaceWith(selectorParser.string({ value: parentText }));
   });
-  return hasReference ? String(nested) : `${parentText} ${String(nested)}`;
+  const text = String(nested).trim();
+  return hasReference ? text : `${parentText} ${text}`;
 };
 
 const resolve = (selector: string, parents?: ReadonlyArray<Selector>): Array<Selector> => {

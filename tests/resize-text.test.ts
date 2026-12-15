@@ -28,6 +28,7 @@ describe("reports viewport units alone", () => {
 
 describe("accepts another length", () => {
   test.each([
+    "0",
     "16px",
     "1rem",
     "120%",

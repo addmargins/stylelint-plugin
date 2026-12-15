@@ -182,8 +182,15 @@ test.each([
   expect(messages(await lint(code, { scss: true }))).toHaveLength(count);
 });
 
-test("message", async () => {
-  expect(messages(await lint(".card { .b, &:focus { outline: none } }"))).toEqual([
-    '".card:focus" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow. WCAG 2.2 SC 2.4.7 (AA), F78 (addmargins/focus-visible)',
-  ]);
+describe("message", () => {
+  test.each([
+    [".card:focus { outline: none }", ".card:focus"],
+    [".card { &:focus { outline: none } }", ".card:focus"],
+    [".card { .b,\n  .c:focus { outline: none } }", ".card .c:focus"],
+    [".a, .b { .card &:focus { outline: none } }", ".card .a:focus"],
+  ])("%s", async (code, selector) => {
+    expect(messages(await lint(code))).toEqual([
+      `"${selector}" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow. WCAG 2.2 SC 2.4.7 (AA), F78 (addmargins/focus-visible)`,
+    ]);
+  });
 });
