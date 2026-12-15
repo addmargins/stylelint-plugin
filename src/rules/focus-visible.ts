@@ -69,7 +69,8 @@ const compoundsOf = (selector: Selector): Array<Array<Node>> =>
 
 const marksFocusInside = (compound: ReadonlyArray<Node>): boolean =>
   compound.some(
-    (node) => node.type === "pseudo" && /^:(?:focus-within$|has\(.*:focus)/is.test(String(node)),
+    (node) =>
+      node.type === "pseudo" && /^:(?:focus-within$|has\(.*:focus)/is.test(String(node).trim()),
   );
 
 /** `tabindex="-1"` takes an element out of the keyboard order. */

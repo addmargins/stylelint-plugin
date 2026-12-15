@@ -134,6 +134,8 @@ describe("another rule in the file", () => {
     ".a:focus { outline: none; @media (forced-colors: active) { outline: 1px solid } }",
     ".form .field.large input:focus { outline: none } .field:focus-within { color: red }",
     ".field input:focus-visible { outline: none } .field:has(:focus-visible) { outline: 1px solid }",
+    ".field input:focus { outline: none } .field:focus-within , .b { color: red }",
+    ".field input:focus { outline: none } .field:focus-within\n, .b { color: red }",
   ])("accepts %s", async (code) => {
     await accepts(code);
   });
