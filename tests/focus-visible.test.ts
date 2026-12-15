@@ -178,6 +178,7 @@ test.each([
   ["#{$a, $b}:focus { outline: none }", 1],
   ["outline: none; @include x { &:focus { outline: none } }", 1],
   [".a:focus { outline: $none }", 0],
+  [".@{x}:focus, @{y} { outline: none }", 1],
 ])("reads %j in SCSS", async (code, count) => {
   expect(messages(await lint(code, { scss: true }))).toHaveLength(count);
 });

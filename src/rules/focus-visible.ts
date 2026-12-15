@@ -12,20 +12,37 @@ import {
 const outlineProperty = /^outline(?:-style|-width)?$/i;
 const removedOutline = /^(?:none|transparent|initial|unset|0(?:\.0+)?[a-z]*)$/i;
 
-const indicatorProperty =
-  /^(?:box-shadow|border.*|background.*|color|text-decoration.*|text-shadow|fill|stroke.*|filter|opacity|transform|scale|translate|font-weight|--.+)$/i;
+const indicatorProperties = new Set([
+  "box-shadow",
+  "color",
+  "fill",
+  "filter",
+  "font-weight",
+  "opacity",
+  "scale",
+  "text-shadow",
+  "transform",
+  "translate",
+]);
+const indicatorPrefixes = ["--", "background", "border", "stroke", "text-decoration"];
 const removedIndicator = /^(?:none|transparent|initial|unset|inherit|0(?:\.0+)?[a-z]*)$/i;
 
 const removesOutline = ({ value }: Declaration): boolean =>
   valueParser(value).nodes.some((node) => node.type === "word" && removedOutline.test(node.value));
 
+const isIndicator = ({ prop, value }: Declaration): boolean => {
+  const property = prop.toLowerCase();
+  return (
+    (indicatorProperties.has(property) ||
+      indicatorPrefixes.some((prefix) => property.startsWith(prefix))) &&
+    !removedIndicator.test(value.trim())
+  );
+};
+
 const showsIndicator = (block: StyleBlock): boolean => {
   const outline = winningDeclaration(block, outlineProperty);
   return (
-    (outline !== undefined && !removesOutline(outline)) ||
-    block.declarations.some(
-      ({ prop, value }) => indicatorProperty.test(prop) && !removedIndicator.test(value.trim()),
-    )
+    (outline !== undefined && !removesOutline(outline)) || block.declarations.some(isIndicator)
   );
 };
 
