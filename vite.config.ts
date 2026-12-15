@@ -1,3 +1,4 @@
+import addmargins from "@addmargins/oxlint-config";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -17,6 +18,7 @@ export default defineConfig({
     exports: true,
   },
   lint: {
+    extends: [addmargins],
     options: {
       typeAware: true,
       typeCheck: true,
