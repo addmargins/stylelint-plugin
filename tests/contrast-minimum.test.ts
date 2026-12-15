@@ -81,6 +81,7 @@ describe("ignores colors that the block does not decide", () => {
     "color: currentcolor; background: #fff",
     "color: #999; background: #fff url(a.png)",
     "color: #999; background: linear-gradient(#fff, #fff)",
+    "color: #999; background: var(--icon) 50% / 2rem 2rem",
     "color: #999; background: #fff; background-image: url(a.png)",
     "color: #999; background: #fff; background-clip: text",
     "color: #999; background: #fff; -webkit-background-clip: text",
@@ -90,12 +91,13 @@ describe("ignores colors that the block does not decide", () => {
     expect(messages(await lint(`a { ${declarations} }`))).toEqual([]);
   });
 
-  test.each(["color: $muted; background: #fff", "color: #999; background: #{$surface}"])(
-    "%s in SCSS",
-    async (declarations) => {
-      expect(messages(await lint(`a { ${declarations} }`, { scss: true }))).toEqual([]);
-    },
-  );
+  test.each([
+    "color: $muted; background: #fff",
+    "color: #999; background: #{$surface}",
+    "color: #999; background: surface(10px)",
+  ])("%s in SCSS", async (declarations) => {
+    expect(messages(await lint(`a { ${declarations} }`, { scss: true }))).toEqual([]);
+  });
 });
 
 const faint = "{ color: #999; background: #fff }";

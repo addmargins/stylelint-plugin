@@ -35,8 +35,17 @@ const hasOtherPaint = ({ prop, value }: Declaration): boolean =>
 const isInactive = (selector: Selector): boolean =>
   /disabled/i.test(String(withoutNegations(selector)));
 
+const parseColor = (value: string): Color | undefined => {
+  try {
+    return parse(value.trim());
+  } catch {
+    // culori throws on some values that are not colors, such as `var(--icon) 50% / 2rem`.
+    return undefined;
+  }
+};
+
 const opaqueColor = (value: string): Color | undefined => {
-  const color = parse(value.trim());
+  const color = parseColor(value);
   return (color?.alpha ?? 1) === 1 ? color : undefined;
 };
 
