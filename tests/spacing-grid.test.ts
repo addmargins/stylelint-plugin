@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { lintRule, messages, reportedText } from "./lint.ts";
 
-const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
-  lintRule("spacing-grid", code, settings);
+const lint = lintRule("spacing-grid");
 
 describe("accepts", () => {
   test.each([
@@ -92,7 +91,7 @@ describe("ignores a value that the file does not decide", () => {
     "padding: $x - 6px",
     "padding: 6px * 2",
     "padding: 6px*2",
-    "padding: 12px / 2",
+    "padding: 6px / 2",
     "padding: (6px * 2)",
     "padding: math.div(6px, 2)",
     "padding: @x",

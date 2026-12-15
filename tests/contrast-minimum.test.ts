@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { lintRule, messages, reportedText } from "./lint.ts";
 
-const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
-  lintRule("contrast-minimum", code, settings);
+const lint = lintRule("contrast-minimum");
 
 describe("reports colors below 3:1 at any size", () => {
   test.each([

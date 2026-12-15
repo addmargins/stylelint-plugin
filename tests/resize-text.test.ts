@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { lintRule, messages, reportedText } from "./lint.ts";
 
-const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
-  lintRule("resize-text", code, settings);
+const lint = lintRule("resize-text");
 
 describe("reports viewport units alone", () => {
   test.each([

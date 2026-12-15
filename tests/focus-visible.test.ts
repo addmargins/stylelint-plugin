@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { lintRule, messages, reportedText } from "./lint.ts";
 
-const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
-  lintRule("focus-visible", code, settings);
+const lint = lintRule("focus-visible");
 
 const accepts = async (code: string) => {
   expect(messages(await lint(code))).toEqual([]);

@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { lintRule, messages, reportedText } from "./lint.ts";
 
-const lint = (code: string, settings?: Parameters<typeof lintRule>[2]) =>
-  lintRule("orientation", code, settings);
+const lint = lintRule("orientation");
 
 describe("reports a quarter turn around z", () => {
   test.each([
