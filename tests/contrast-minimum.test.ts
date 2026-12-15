@@ -18,6 +18,8 @@ describe("reports colors below 3:1 at any size", () => {
     "color: #999 !important; color: #000; background: #fff",
     "color: #000; color: #999; background: #fff",
     "color: #999; background: #000; background-color: #fff",
+    "color: #999; background: none; background-color: #fff",
+    "color: #999; background: url(a.png); background: #fff",
   ])("%s", async (declarations) => {
     const code = `a { ${declarations} }`;
     const reported = reportedText(code, await lint(code));
@@ -83,6 +85,8 @@ describe("ignores colors that the block does not decide", () => {
     "color: #999; background: linear-gradient(#fff, #fff)",
     "color: #999; background: var(--icon) 50% / 2rem 2rem",
     "color: #999; background: #fff; background-image: url(a.png)",
+    "color: #999; background: url(a.png) no-repeat; background-color: #fff",
+    "color: #999; background-color: #fff !important; background: linear-gradient(#000, #000)",
     "color: #999; background: #fff; background-clip: text",
     "color: #999; background: #fff; -webkit-background-clip: text",
     "color: #999; background: #fff; -webkit-text-fill-color: #000",

@@ -1,5 +1,4 @@
 import { parse, wcagContrast, type Color } from "culori";
-import type { Declaration } from "postcss";
 import type { Selector } from "postcss-selector-parser";
 import valueParser from "postcss-value-parser";
 import { defineRule } from "../rule.ts";
@@ -29,9 +28,6 @@ const otherPaint: ReadonlyArray<{ readonly property: RegExp; readonly value: Reg
   { property: /^-webkit-text-fill-color$/i, value: /./ },
 ];
 
-const hasOtherPaint = ({ prop, value }: Declaration): boolean =>
-  otherPaint.some((paint) => paint.property.test(prop) && paint.value.test(value));
-
 const isInactive = (selector: Selector): boolean =>
   /disabled/i.test(String(withoutNegations(selector)));
 
@@ -47,6 +43,17 @@ const parseColor = (value: string): Color | undefined => {
 const opaqueColor = (value: string): Color | undefined => {
   const color = parseColor(value);
   return (color?.alpha ?? 1) === 1 ? color : undefined;
+};
+
+const hasOtherPaint = (block: StyleBlock): boolean => {
+  // Its image stays when a separate `background-color` wins.
+  const shorthand = winningDeclaration(block, /^background$/i)?.value ?? "none";
+  return (
+    (shorthand !== "none" && !parseColor(shorthand)) ||
+    block.declarations.some(({ prop, value }) =>
+      otherPaint.some((paint) => paint.property.test(prop) && paint.value.test(value)),
+    )
+  );
 };
 
 /** Without its own font size, a block inherits a size that the file does not show. */
@@ -72,12 +79,7 @@ export default defineRule({
     for (const block of styleBlocks(root)) {
       const foreground = winningDeclaration(block, /^color$/i);
       const background = winningDeclaration(block, /^background(?:-color)?$/i);
-      if (
-        !foreground ||
-        !background ||
-        block.declarations.some(hasOtherPaint) ||
-        block.selectors.every(isInactive)
-      ) {
+      if (!foreground || !background || hasOtherPaint(block) || block.selectors.every(isInactive)) {
         continue;
       }
 
