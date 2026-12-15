@@ -4,6 +4,7 @@ import { defineRule } from "../rule.ts";
 const orientationQuery = /\(\s*orientation\s*:\s*(?:portrait|landscape)\s*\)/i;
 const rotationProperty = /^(?:rotate|transform)$/i;
 const zRotationFunction = /^rotate(?:z|3d)?$/i;
+const matrixFunction = /^matrix(?:3d)?$/i;
 const zAxis = /^(?:z|0 0 (?!0$).+|)$/i;
 
 const unitsPerTurn = new Map([
@@ -35,13 +36,21 @@ const isQuarterTurnAroundZ = (nodes: ReadonlyArray<Node>): boolean => {
   return zAxis.test(axis.join(" ")) && isQuarterTurn(turns);
 };
 
+/** The first two arguments of a matrix are where it moves the x axis. */
+const isQuarterTurnMatrix = (nodes: ReadonlyArray<Node>): boolean => {
+  const [x, y] = nodes.flatMap(({ type, value }) =>
+    type === "word" || type === "function" ? [Number(value)] : [],
+  );
+  return x !== undefined && y !== undefined && isQuarterTurn(Math.atan2(y, x) / (2 * Math.PI));
+};
+
 const hasQuarterTurn = (nodes: ReadonlyArray<Node>): boolean =>
   isQuarterTurnAroundZ(nodes) ||
   nodes.some(
     (node) =>
       node.type === "function" &&
-      zRotationFunction.test(node.value) &&
-      isQuarterTurnAroundZ(node.nodes),
+      ((zRotationFunction.test(node.value) && isQuarterTurnAroundZ(node.nodes)) ||
+        (matrixFunction.test(node.value) && isQuarterTurnMatrix(node.nodes))),
   );
 
 export default defineRule({

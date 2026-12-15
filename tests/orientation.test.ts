@@ -20,6 +20,9 @@ describe("reports a quarter turn around z", () => {
     "transform: rotateZ(90deg)",
     "transform: rotate3d(0, 0, 1, 90deg)",
     "transform: translateX(10px) rotate(90deg)",
+    "transform: matrix(0, 1, -1, 0, 0, 0)",
+    "transform: matrix(0, -2, 2, 0, 10, 20)",
+    "transform: matrix3d(0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)",
   ])("%s", async (declaration) => {
     const code = `@media (orientation: portrait) { .page { ${declaration} } }`;
     expect(reportedText(code, await lint(code))).toEqual([declaration]);
@@ -42,6 +45,13 @@ describe("accepts other transforms", () => {
     "transform: rotateX(90deg)",
     "transform: rotate3d(0, 1, 0, 90deg)",
     "transform: skew(90deg)",
+    "transform: matrix(1, -1.22465e-15, 1.22465e-15, 1, 0, 0)",
+    "transform: matrix(-1, 0, 0, 1, 0, 0)",
+    "transform: matrix(0.7071, 0.7071, -0.7071, 0.7071, 0, 0)",
+    "transform: matrix3d(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1)",
+    "transform: matrix3d(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)",
+    "transform: matrix(var(--a), 1, -1, 0, 0, 0)",
+    "transform: matrix()",
     "transform: rotate(var(--angle))",
     "--rotate: 90deg",
   ])("%s", async (declaration) => {
