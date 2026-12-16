@@ -248,3 +248,9 @@ describe("message", () => {
     ]);
   });
 });
+
+test("reads a zero outline in any unit as removed", async () => {
+  for (const value of ["0px", "0.0", "0em"]) {
+    expect(messages(await lint(`.a:focus { outline: ${value} }`))).toHaveLength(1);
+  }
+});
