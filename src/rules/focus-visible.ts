@@ -1,4 +1,4 @@
-import type { Declaration } from "postcss";
+import type { Declaration, Root } from "postcss";
 import selectorParser, { type Node, type Selector } from "postcss-selector-parser";
 import valueParser from "postcss-value-parser";
 import { defineRule } from "../rule.ts";
@@ -13,13 +13,20 @@ type Compound = ReadonlyArray<Node>;
 
 interface FocusStyle {
   readonly selector: Selector;
-  readonly isOutline: boolean;
+  /** The outline, when the style shows focus in no other way. */
+  readonly outline: Declaration | undefined;
 }
 
 const notOrHas = /^:(?:not|has)$/i;
 
 const outlineProperty = /^outline(?:-style|-width)?$/i;
 const removedOutline = /^(?:none|transparent|initial|unset|0(?:\.0+)?[a-z]*)$/i;
+
+const outlineLonghands: ReadonlyArray<readonly [property: RegExp, hidingValue: RegExp]> = [
+  [/^outline(?:-style)?$/i, /^(?:none|initial|unset)$/i],
+  [/^outline(?:-width)?$/i, /^(?:initial|unset|0(?:\.0+)?[a-z]*)$/i],
+  [/^outline(?:-color)?$/i, /^transparent$/i],
+];
 
 const indicatorProperties = new Set([
   "box-shadow",
@@ -36,8 +43,19 @@ const indicatorProperties = new Set([
 const indicatorPrefixes = ["--", "background", "border", "stroke", "text-decoration"];
 const removedIndicator = /^(?:none|transparent|initial|unset|inherit|0(?:\.0+)?[a-z]*)$/i;
 
-const removesOutline = ({ value }: Declaration): boolean =>
-  valueParser(value).nodes.some((node) => node.type === "word" && removedOutline.test(node.value));
+const outlineRemoval = (block: StyleBlock): Declaration | undefined =>
+  outlineLonghands
+    .map(([property, hidingValue]) => ({
+      declaration: winningDeclaration(block, property),
+      hidingValue,
+    }))
+    .find(
+      ({ declaration, hidingValue }) =>
+        declaration !== undefined &&
+        valueParser(declaration.value).nodes.some(
+          (node) => node.type === "word" && hidingValue.test(node.value),
+        ),
+    )?.declaration;
 
 const isIndicator = ({ prop, value }: Declaration): boolean => {
   const property = prop.toLowerCase();
@@ -51,10 +69,9 @@ const isIndicator = ({ prop, value }: Declaration): boolean => {
 const showsMoreThanOutline = (block: StyleBlock): boolean =>
   block.hasMixin || block.declarations.some(isIndicator);
 
-const showsIndicator = (block: StyleBlock): boolean => {
-  const outline = winningDeclaration(block, outlineProperty);
-  return (outline !== undefined && !removesOutline(outline)) || showsMoreThanOutline(block);
-};
+const showsIndicator = (block: StyleBlock): boolean =>
+  (winningDeclaration(block, outlineProperty) !== undefined && !outlineRemoval(block)) ||
+  showsMoreThanOutline(block);
 
 const pseudosIn = (selector: Selector): Array<string> => {
   const pseudos: Array<string> = [];
@@ -77,11 +94,12 @@ const hasKeyboardFocus = (selector: Selector): boolean =>
 const compoundsOf = (selector: Selector): Array<Compound> =>
   selector.split((node) => node.type === "combinator");
 
-/** `tabindex="-1"` takes an element out of the keyboard order. */
+/** A `<dialog>` and an element with `tabindex="-1"` take focus only from script. */
 const isOutOfTabOrder = (node: Node): boolean =>
-  node.type === "attribute" &&
-  node.attribute.toLowerCase() === "tabindex" &&
-  node.value?.trim() === "-1";
+  (node.type === "attribute" &&
+    node.attribute.toLowerCase() === "tabindex" &&
+    node.value?.trim() === "-1") ||
+  (node.type === "tag" && node.value.toLowerCase() === "dialog");
 
 const isKeyboardFocusedElement = (selector: Selector): boolean => {
   const subject = compoundsOf(selector).at(-1) ?? [];
@@ -130,8 +148,10 @@ const namesIn = (nodes: Compound): Array<string> =>
     return "nodes" in node && node.value?.toLowerCase() !== ":not" ? namesIn(node.nodes) : [];
   });
 
-/** An element fits a compound when it has one name of each list. `:is(.a, .b)` is one list. */
-const requirementsOf = (compound: Compound): Array<Array<string>> =>
+/** An element fits it when it has every name of one option, as in `:is(.a, .b.c)`. */
+type Requirement = ReadonlyArray<ReadonlyArray<string>>;
+
+const requirementsOf = (compound: Compound): Array<Requirement> =>
   compound.flatMap((node) => {
     if (node.type === "pseudo" && notOrHas.test(node.value)) {
       return [];
@@ -139,67 +159,102 @@ const requirementsOf = (compound: Compound): Array<Array<string>> =>
     const options = (node.type === "pseudo" ? node.nodes : [node]).map((option) =>
       namesIn([option]),
     );
-    return options.length > 0 && options.every((names) => names.length > 0) ? [options.flat()] : [];
+    return options.length > 0 && options.every((names) => names.length > 0) ? [options] : [];
   });
 
-const includesAll = (names: ReadonlyArray<string>, required: ReadonlyArray<string>): boolean =>
-  required.every((name) => names.includes(name));
+const implies = (hidden: Requirement, shown: Requirement): boolean =>
+  hidden.every((option) => shown.some((names) => names.every((name) => option.includes(name))));
 
 /** Whether every element that fits `hidden` also fits `shown`. */
 const covers = (shown: Compound, hidden: Compound): boolean => {
-  const known = requirementsOf(hidden);
-  const excluded = namesIn(argumentsOf(shown, /^:not$/i));
+  const hiddenRequirements = requirementsOf(hidden);
+  const excluded = namesIn(argumentsOf(hidden, /^:not$/i));
   return (
-    requirementsOf(shown).every((names) => known.some((options) => includesAll(names, options))) &&
-    !known.flat().some((name) => excluded.includes(name))
-  );
-};
-
-/** Whether `shown` names the element of `hidden`, perhaps in one state, such as `.a.is-open`. */
-const namesElement = (shown: Compound, hidden: Compound): boolean => {
-  const required = requirementsOf(hidden);
-  const named = requirementsOf(shown);
-  return (
-    required.length > 0 &&
-    required.every((options) => named.some((names) => includesAll(names, options)))
+    requirementsOf(shown).every((requirement) =>
+      hiddenRequirements.some((other) => implies(other, requirement)),
+    ) && namesIn(argumentsOf(shown, /^:not$/i)).every((name) => excluded.includes(name))
   );
 };
 
 const isSibling = (compound: Compound): boolean => /[+~]/.test(String(compound.at(-1)));
 
-const showsFocusOf = ({ isOutline, selector }: FocusStyle, hidden: Selector): boolean => {
-  const before = compoundsOf(hidden);
-  const subject = before.pop() ?? [];
-  const context = compoundsOf(selector);
-  const shown = context.pop() ?? [];
+/** `::before` and `::after` draw with the element. Others, like `::placeholder`, show at times. */
+const showsOnElement = (node: Node): boolean =>
+  !selectorParser.isPseudoElement(node) || /^::?(?:before|after)$/i.test(node.value);
 
-  // A removal with more names is more specific, so it beats an outline on the same element.
+/** Counting names stands in for specificity, and cascade layers are not read. */
+const beats = (
+  removal: Declaration,
+  hidden: Selector,
+  outline: Declaration,
+  shown: Selector,
+): boolean => {
+  if (Boolean(removal.important) !== Boolean(outline.important)) {
+    return Boolean(removal.important);
+  }
+  const specificityDelta = requirementsOf(hidden.nodes).length - requirementsOf(shown.nodes).length;
+  return (
+    specificityDelta > 0 ||
+    (specificityDelta === 0 &&
+      (removal.source?.start?.offset ?? 0) > (outline.source?.start?.offset ?? 0))
+  );
+};
+
+/**
+ * Whether the style shows focus wherever `hidden` removes it. The compounds after the one that
+ * holds focus lead to the element that shows it, so only those before it must match wherever
+ * `hidden` does.
+ */
+const showsFocusOf = (
+  { outline, selector }: FocusStyle,
+  hidden: Selector,
+  removal: Declaration,
+): boolean => {
+  const hiddenContext = compoundsOf(hidden);
+  const hiddenSubject = hiddenContext.pop() ?? [];
+  const compounds = compoundsOf(selector);
+  const shown = compounds.at(-1) ?? [];
+
   const losesOutline =
-    isOutline &&
+    outline !== undefined &&
     !shown.some((node) => selectorParser.isPseudoElement(node)) &&
-    requirementsOf(selector.nodes).length < requirementsOf(hidden.nodes).length;
+    beats(removal, hidden, outline, selector);
 
-  const showsEveryHidden =
-    hasOwnFocus(shown) &&
-    !losesOutline &&
-    covers(shown, subject) &&
-    context.every((compound) =>
-      before.some((other) => isSibling(other) === isSibling(compound) && covers(compound, other)),
-    );
+  const holdsFocus = (compound: Compound): boolean =>
+    (hasOwnFocus(compound) &&
+      covers(compound, hiddenSubject) &&
+      !(compound === shown && losesOutline)) ||
+    (focusedInside(compound).some((focused) => covers(focused, hiddenSubject)) &&
+      hiddenContext.some((other) => !isSibling(other) && covers(compound, other)));
 
   return (
-    showsEveryHidden ||
-    [...context, shown].some(
-      (compound) =>
-        (hasOwnFocus(compound) && namesElement(compound, subject)) ||
-        focusedInside(compound).some(
-          (focused) =>
-            namesElement(focused, subject) ||
-            (covers(focused, subject) &&
-              before.some((other) => !isSibling(other) && covers(compound, other))),
-        ),
+    shown.every(showsOnElement) &&
+    compounds.some(
+      (compound, index) =>
+        holdsFocus(compound) &&
+        compounds
+          .slice(0, index)
+          .every((outer) =>
+            hiddenContext.some(
+              (other) => isSibling(other) === isSibling(outer) && covers(outer, other),
+            ),
+          ),
     )
   );
+};
+
+const outlineVariables = (root: Root): Set<string> => {
+  const names = new Set<string>();
+  root.walkDecls(outlineProperty, ({ value }) => {
+    valueParser(value).walk((node) => {
+      const [name] =
+        node.type === "function" && node.value.toLowerCase() === "var" ? node.nodes : [];
+      if (name?.type === "word") {
+        names.add(name.value);
+      }
+    });
+  });
+  return names;
 };
 
 export default defineRule({
@@ -210,28 +265,32 @@ export default defineRule({
   },
   check: (root, report) => {
     const blocks = styleBlocks(root);
-    const shown = blocks
-      .filter(showsIndicator)
-      .flatMap((block) =>
-        block.selectors
-          .filter(hasKeyboardFocus)
-          .map((selector) => ({ isOutline: !showsMoreThanOutline(block), selector })),
-      );
+    const focusStyles = blocks.filter(showsIndicator).flatMap((block) => {
+      const outline = showsMoreThanOutline(block)
+        ? undefined
+        : winningDeclaration(block, outlineProperty);
+      return block.selectors.filter(hasKeyboardFocus).map((selector) => ({ outline, selector }));
+    });
 
+    const variables = outlineVariables(root);
     for (const block of blocks) {
-      const outline = winningDeclaration(block, outlineProperty);
-      if (!outline || showsIndicator(block)) {
+      const removal =
+        outlineRemoval(block) ??
+        block.declarations.findLast(
+          ({ prop, value }) => variables.has(prop) && removedOutline.test(value.trim()),
+        );
+      if (!removal || showsIndicator(block)) {
         continue;
       }
       const hidden = block.selectors.find(
         (selector) =>
           hasKeyboardFocus(selector) &&
           isKeyboardFocusedElement(selector) &&
-          !shown.some((other) => showsFocusOf(other, selector)),
+          !focusStyles.some((style) => showsFocusOf(style, selector, removal)),
       );
       if (hidden) {
         report(
-          outline,
+          removal,
           `"${String(hidden).trim()}" removes the focus outline and shows focus in no other way. Keep the outline, or add a visible style such as box-shadow.`,
         );
       }

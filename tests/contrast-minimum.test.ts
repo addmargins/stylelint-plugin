@@ -144,9 +144,10 @@ test("does not read the font shorthand", async () => {
   expect(messages(await lint("a { color: #777; background: #fff; font: 12px serif }"))).toEqual([]);
 });
 
-test("accepts a shape in one color, but not a faint difference", async () => {
+test("accepts a shape in one color across color spaces, but not a faint difference", async () => {
   expect(messages(await lint("a { color: #0b0c0c; background: rgb(11 12 12) }"))).toEqual([]);
   expect(messages(await lint("a { color: #0b0c0c; background: #0b0c0d }"))).toHaveLength(1);
+  expect(messages(await lint("a { color: oklch(100% 0 0); background: #fff }"))).toEqual([]);
 });
 
 test("does not combine colors of different blocks", async () => {
@@ -167,7 +168,15 @@ describe("message", () => {
     ],
     [
       "color: #999; background: #fff",
-      '"#999" on "#fff" has a contrast of 2.84:1. Text of any size needs at least 3:1.',
+      '"#999" on "#fff" has a contrast of 2.84:1. Text of unknown size needs at least 3:1.',
+    ],
+    [
+      "color: #999; background: #fff; font-size: 40px",
+      '"#999" on "#fff" has a contrast of 2.84:1. Large text needs at least 3:1.',
+    ],
+    [
+      "color: #999; background: #fff; font-size: 20px",
+      '"#999" on "#fff" has a contrast of 2.84:1. Text of this size, if bold, needs at least 3:1.',
     ],
   ])("%s", async (declarations, message) => {
     expect(messages(await lint(`a { ${declarations} }`))).toEqual([

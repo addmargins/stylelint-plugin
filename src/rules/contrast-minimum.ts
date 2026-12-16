@@ -14,6 +14,7 @@ const largeTextMinimum = 3;
 const largeTextPx = 24;
 const largeBoldTextPx = 18.66;
 const boldWeight = 700;
+const sameColorTolerance = 1e-6;
 
 const pxPerUnit = new Map([
   ["px", 1],
@@ -55,16 +56,43 @@ const hasOtherPaint = (block: StyleBlock): boolean => {
   );
 };
 
-const isKnownNormalSize = (block: StyleBlock): boolean => {
+interface Requirement {
+  readonly minimum: number;
+  readonly text: string;
+}
+
+const normalText: Requirement = { minimum: normalTextMinimum, text: "Text of this size" };
+const largeText: Requirement = { minimum: largeTextMinimum, text: "Large text" };
+const unknownSize: Requirement = { minimum: largeTextMinimum, text: "Text of unknown size" };
+const unknownWeight: Requirement = {
+  minimum: largeTextMinimum,
+  text: "Text of this size, if bold,",
+};
+
+const requirementOfWeight = (block: StyleBlock): Requirement => {
+  const weight = winningDeclaration(block, /^font(?:-weight)?$/i)?.value.toLowerCase();
+  if (weight === undefined) {
+    return unknownWeight;
+  }
+  if (weight === "normal" || Number(weight) < boldWeight) {
+    return normalText;
+  }
+  return weight === "bold" || weight === "bolder" || Number(weight) >= boldWeight
+    ? largeText
+    : unknownWeight;
+};
+
+const requirementOf = (block: StyleBlock): Requirement => {
   const size = valueParser.unit(winningDeclaration(block, /^font(?:-size)?$/i)?.value ?? "");
   const factor = size && pxPerUnit.get(size.unit.toLowerCase());
   if (!factor) {
-    return false;
+    return unknownSize;
   }
   const px = Number(size.number) * factor;
-  const weight = winningDeclaration(block, /^font(?:-weight)?$/i)?.value.toLowerCase();
-  const isNotBold = weight === "normal" || Number(weight) < boldWeight;
-  return px < largeBoldTextPx || (px < largeTextPx && isNotBold);
+  if (px < largeBoldTextPx) {
+    return normalText;
+  }
+  return px >= largeTextPx ? largeText : requirementOfWeight(block);
 };
 
 export default defineRule({
@@ -89,13 +117,11 @@ export default defineRule({
 
       const ratio = wcagContrast(textColor, backgroundColor);
       // Text in the color of its background is a shape. SC 1.4.3 exempts text that nobody can see.
-      if (ratio === 1) {
+      if (ratio - 1 < sameColorTolerance) {
         continue;
       }
 
-      const [minimum, text] = isKnownNormalSize(block)
-        ? [normalTextMinimum, "Text of this size"]
-        : [largeTextMinimum, "Text of any size"];
+      const { minimum, text } = requirementOf(block);
       if (ratio < minimum) {
         const flooredRatio = (Math.floor(ratio * 100) / 100).toFixed(2);
         report(
