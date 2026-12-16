@@ -2,7 +2,7 @@ import type { Declaration, Root } from "postcss";
 import stylelint from "stylelint";
 
 export interface Basis {
-  readonly label: "4pt grid" | `WCAG 2.2 SC ${string} (${"A" | "AA"})${"" | `, ${string}`}`;
+  readonly label: "4pt grid";
   readonly url: string;
 }
 

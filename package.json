@@ -1,15 +1,13 @@
 {
   "name": "@addmargins/stylelint-plugin",
   "version": "0.0.0",
-  "description": "Stylelint rules for the 4-point grid and WCAG 2.2 Level A and AA.",
+  "description": "Stylelint rule for the 4-point grid.",
   "keywords": [
     "4pt-grid",
-    "accessibility",
     "css",
     "stylelint",
     "stylelint-config",
-    "stylelint-plugin",
-    "wcag"
+    "stylelint-plugin"
   ],
   "bugs": {
     "url": "https://github.com/addmargins/stylelint-plugin/issues"
@@ -40,13 +38,10 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "culori": "^4.0.2",
-    "postcss-selector-parser": "^7.2.1",
     "postcss-value-parser": "^4.2.0"
   },
   "devDependencies": {
     "@addmargins/oxlint-config": "^0.3.0",
-    "@types/culori": "^4.0.1",
     "@types/node": "^26.6.5",
     "postcss": "^8.5.35",
     "postcss-scss": "^4.0.9",
