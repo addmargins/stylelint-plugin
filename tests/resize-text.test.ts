@@ -94,6 +94,6 @@ test("exempts only the declaration inside the media query", async () => {
   expect(warnings.map(({ line }) => line)).toEqual([2]);
 });
 
-test("exempts declarations in a media query nested in a rule", async () => {
+test("exempts a declaration directly inside a media query nested in a rule", async () => {
   expect(messages(await lint("a { @media (min-width: 600px) { font-size: 5vw } }"))).toEqual([]);
 });

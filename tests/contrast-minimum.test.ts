@@ -39,9 +39,7 @@ describe("reports colors below 4.5:1 for normal-size text", () => {
     "font-size: 1.49rem; font-weight: 400",
   ])("%s", async (text) => {
     const code = `a { color: #777; background: #fff; ${text} }`;
-    const found = messages(await lint(code));
-    expect(found).toHaveLength(1);
-    expect(found[0]).toContain("at least 4.5:1");
+    expect(messages(await lint(code))).toEqual([expect.stringContaining("at least 4.5:1")]);
   });
 });
 
@@ -135,7 +133,7 @@ describe("inactive components", () => {
   });
 });
 
-test("uses 3:1 around its boundary when the size is unknown", async () => {
+test("accepts 3:1 when the size is unknown, but never rounds a lower ratio up to it", async () => {
   expect(messages(await lint("a { color: #6d6d6d; background: #242424 }"))).toEqual([]);
   const [message] = messages(await lint("a { color: #666666; background: #1b1b1b }"));
   expect(message).toContain("2.99:1");
