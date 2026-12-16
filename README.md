@@ -36,11 +36,7 @@ All `error`.
 
 ## Options
 
-`addmargins/spacing-grid` has two options.
-
-### `rootFontSize`
-
-The rule reads `1rem` as 16px. If your project changes the root font size, set it in px:
+`addmargins/spacing-grid` reads `1rem` as 16px. If your project changes the root font size, set `rootFontSize`:
 
 ```js
 export default {
@@ -50,18 +46,3 @@ export default {
   },
 };
 ```
-
-### `tokens`
-
-If your project keeps spacing in custom properties or Sass variables, set patterns that match their names. The rule then checks the values where you define them:
-
-```js
-export default {
-  extends: ["@addmargins/stylelint-plugin/recommended"],
-  rules: {
-    "addmargins/spacing-grid": [true, { tokens: ["/^--space-/"] }],
-  },
-};
-```
-
-`--space-8: 6px` is now an error.

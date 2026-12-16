@@ -4,7 +4,7 @@ import stylelint, { type Config, type LintResult } from "stylelint";
 import plugins from "../src/index.ts";
 
 interface Settings {
-  readonly options?: { readonly rootFontSize?: number | string; readonly tokens?: unknown };
+  readonly options?: { readonly rootFontSize?: number | string };
   readonly scss?: boolean;
 }
 
