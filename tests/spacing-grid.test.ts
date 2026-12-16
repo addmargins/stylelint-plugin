@@ -59,6 +59,7 @@ test.each([
   "grid-gap",
   "grid-row-gap",
   "grid-column-gap",
+  "border-spacing",
 ])("checks %s", async (property) => {
   expect(messages(await lint(`a { ${property}: 6px }`))).toHaveLength(1);
 });
@@ -152,6 +153,42 @@ describe("rootFontSize", () => {
     });
     expect(invalidOptionWarnings).toHaveLength(1);
   });
+});
+
+describe("tokens", () => {
+  const options = { tokens: ["/^--space-/", String.raw`/^\$gap-/`] };
+
+  test("checks the variables that a pattern matches", async () => {
+    const code =
+      "$gap-s: 6px !default;\n:root { --space-8: 8px; --space-6:6px; --space-card: 0.375rem 1rem; --radius: 6px }";
+    expect(reportedText(code, await lint(code, { options, scss: true }))).toEqual([
+      "6px",
+      "6px",
+      "0.375rem",
+    ]);
+  });
+
+  test("names the variable in the message", async () => {
+    expect(messages(await lint(":root { --space-8: 6px }", { options }))).toEqual([
+      '"6px" in "--space-8" is off the 4px grid. Use 4px or 8px. Source: 4pt grid (addmargins/spacing-grid)',
+    ]);
+  });
+
+  test("applies a pattern to variables only", async () => {
+    const code = "a { --spacing: 6px; letter-spacing: 6px; margin: 10px }";
+    const result = await lint(code, { options: { tokens: "/spacing/" } });
+    expect(reportedText(code, result)).toEqual(["6px", "10px"]);
+  });
+
+  test.each(["--space-", "--space-*", "^--space-", "/(/", "//", "/a/i", 8])(
+    "rejects %j, which would match nothing",
+    async (token) => {
+      const { invalidOptionWarnings } = await lint("a { margin: 6px }", {
+        options: { tokens: [token] },
+      });
+      expect(invalidOptionWarnings).toHaveLength(1);
+    },
+  );
 });
 
 test("does not look inside calc()", async () => {

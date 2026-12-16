@@ -5,7 +5,9 @@ const gridPx = 4;
 const defaultRootFontSize = 16;
 const roundingTolerancePx = 0.01;
 
-const spacingProperty = /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
+const spacingProperty =
+  /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$|^border-spacing$/i;
+const variable = /^(?:--|\$)/;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
 const arithmetic = /^[-+*/%]$/;
 
@@ -35,9 +37,18 @@ const standaloneWords = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
       return node.type === "word" ? [node] : [];
     });
 
+const parsePattern = (value: unknown): RegExp | undefined => {
+  const [, source] = (typeof value === "string" && /^\/(.+)\/$/.exec(value)) || [];
+  try {
+    return source === undefined ? undefined : new RegExp(source);
+  } catch {
+    return undefined;
+  }
+};
+
 const round = (value: number): number => Number(value.toFixed(4));
 
-export default defineRule<{ rootFontSize: number }>({
+export default defineRule<{ rootFontSize: number; tokens: string | ReadonlyArray<string> }>({
   name: "spacing-grid",
   basis: {
     label: "4pt grid",
@@ -45,15 +56,24 @@ export default defineRule<{ rootFontSize: number }>({
   },
   options: {
     rootFontSize: [(value) => typeof value === "number" && value > 0],
+    tokens: [(value) => parsePattern(value) !== undefined],
   },
-  check: (root, report, { rootFontSize = defaultRootFontSize }) => {
+  check: (root, report, { rootFontSize = defaultRootFontSize, tokens = [] }) => {
     const pxPerUnit = new Map([
       ["px", 1],
       ["rem", rootFontSize],
     ]);
 
-    root.walkDecls(spacingProperty, (declaration) => {
+    const tokenPatterns = [tokens].flat().flatMap((token) => parsePattern(token) ?? []);
+    const isToken = (prop: string): boolean =>
+      variable.test(prop) && tokenPatterns.some((pattern) => pattern.test(prop));
+
+    root.walkDecls((declaration) => {
       const { prop, raws, value } = declaration;
+      if (!spacingProperty.test(prop) && !isToken(prop)) {
+        return;
+      }
+
       const valueIndex = prop.length + (raws.between ?? "").length;
 
       for (const word of standaloneWords(valueParser(raws.value?.raw ?? value).nodes)) {
