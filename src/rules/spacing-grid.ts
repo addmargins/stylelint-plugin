@@ -5,9 +5,7 @@ const gridPx = 4;
 const defaultRootFontSize = 16;
 const roundingTolerancePx = 0.01;
 
-const borderOverlap = "-1px";
-
-const spacingProperty = /^(?:scroll-)?(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
+const spacingProperty = /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
 const arithmetic = /^[-+*/%]$/;
 
@@ -68,7 +66,7 @@ export default defineRule<{ rootFontSize: number }>({
 
         const px = Number(dimension.number) * factor;
         const isOnGrid = Math.abs(px - Math.round(px / gridPx) * gridPx) < roundingTolerancePx;
-        if (isOnGrid || word.value.toLowerCase() === borderOverlap) {
+        if (isOnGrid) {
           continue;
         }
 

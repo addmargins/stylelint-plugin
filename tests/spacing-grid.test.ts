@@ -9,7 +9,6 @@ describe("accepts", () => {
     "padding: 0",
     "padding: 0px 8px 12px 400px",
     "margin: -8px auto",
-    "margin: -1px",
     "margin: 0.25rem 1rem",
     "padding: 8PX",
     "gap: min(8px, 2vw)",
@@ -27,6 +26,7 @@ describe("reports", () => {
     ["padding: 1px", ["1px"]],
     ["padding: 2px", ["2px"]],
     ["padding: 10px", ["10px"]],
+    ["margin: -1px", ["-1px"]],
     ["margin: -2px", ["-2px"]],
     ["margin: -0.0625rem", ["-0.0625rem"]],
     ["margin: 4px 6px 8px 10px", ["6px", "10px"]],
@@ -59,20 +59,22 @@ test.each([
   "grid-gap",
   "grid-row-gap",
   "grid-column-gap",
-  "scroll-margin",
-  "scroll-margin-block-start",
-  "scroll-padding",
-  "scroll-padding-top",
 ])("checks %s", async (property) => {
   expect(messages(await lint(`a { ${property}: 6px }`))).toHaveLength(1);
 });
 
-test.each(["width", "border-width", "top", "--padding", "line-height", "--gap"])(
-  "ignores %s",
-  async (property) => {
-    expect(messages(await lint(`a { ${property}: 6px }`))).toEqual([]);
-  },
-);
+test.each([
+  "width",
+  "border-width",
+  "top",
+  "--padding",
+  "line-height",
+  "--gap",
+  "scroll-margin",
+  "scroll-padding-top",
+])("ignores %s", async (property) => {
+  expect(messages(await lint(`a { ${property}: 6px }`))).toEqual([]);
+});
 
 describe("ignores a value that the file does not decide", () => {
   test.each([

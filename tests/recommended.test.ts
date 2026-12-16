@@ -9,13 +9,7 @@ const lint = async (code: string) => {
 };
 
 test("enables every rule and reports each problem as an error", async () => {
-  const { errored, warnings } = await lint(
-    [
-      "a { padding: 6px; font-size: 5vw; color: #999; background: #fff }",
-      ".a:focus { outline: none }",
-      "@media (orientation: portrait) { a { rotate: 90deg } }",
-    ].join("\n"),
-  );
+  const { errored, warnings } = await lint("a { padding: 6px }");
   expect(errored).toBe(true);
   expect(warnings.map(({ rule }) => rule).toSorted()).toEqual(
     plugins.map(({ ruleName }) => ruleName).toSorted(),
