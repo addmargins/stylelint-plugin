@@ -14,6 +14,7 @@ const largeTextMinimum = 3;
 const largeTextPx = 24;
 const largeBoldTextPx = 18.66;
 const boldWeight = 700;
+const sameColorTolerance = 1e-6;
 
 const pxPerUnit = new Map([
   ["px", 1],
@@ -89,13 +90,14 @@ export default defineRule({
 
       const ratio = wcagContrast(textColor, backgroundColor);
       // Text in the color of its background is a shape. SC 1.4.3 exempts text that nobody can see.
-      if (ratio === 1) {
+      // Colors in different spaces, such as `oklch(100% 0 0)` and `#fff`, round to just above 1.
+      if (ratio - 1 < sameColorTolerance) {
         continue;
       }
 
       const [minimum, text] = isKnownNormalSize(block)
         ? [normalTextMinimum, "Text of this size"]
-        : [largeTextMinimum, "Text of any size"];
+        : [largeTextMinimum, "Text of unknown size"];
       if (ratio < minimum) {
         const flooredRatio = (Math.floor(ratio * 100) / 100).toFixed(2);
         report(

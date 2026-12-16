@@ -132,6 +132,7 @@ describe("inactive components", () => {
 test("accepts a shape in one color, but not a faint difference", async () => {
   expect(messages(await lint("a { color: #0b0c0c; background: rgb(11 12 12) }"))).toEqual([]);
   expect(messages(await lint("a { color: #0b0c0c; background: #0b0c0d }"))).toHaveLength(1);
+  expect(messages(await lint("a { color: oklch(100% 0 0); background: #fff }"))).toEqual([]);
 });
 
 test("does not combine colors of different blocks", async () => {
@@ -152,7 +153,7 @@ describe("message", () => {
     ],
     [
       "color: #999; background: #fff",
-      '"#999" on "#fff" has a contrast of 2.84:1. Text of any size needs at least 3:1.',
+      '"#999" on "#fff" has a contrast of 2.84:1. Text of unknown size needs at least 3:1.',
     ],
   ])("%s", async (declarations, message) => {
     expect(messages(await lint(`a { ${declarations} }`))).toEqual([
