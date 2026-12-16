@@ -53,7 +53,7 @@ The rules read one file of CSS at a time. They skip a value they cannot resolve 
 - **`focus-visible`**
   - Exempts focus on a `<dialog>` or on an element with `[tabindex="-1"]`, which the Tab key does not reach.
   - Ignores `@media` conditions. A focus style inside `@media (forced-colors: active)` counts, even though focus stays hidden outside that mode.
-  - Reports a removed outline even when script or markup shows focus, such as a class added on focus or `aria-activedescendant`.
+  - Reports a removed outline even when script shows focus, such as with a class added on focus.
 - **`resize-text`** skips `font-size` inside `@media` queries on `width`, `height`, `aspect-ratio`, or `orientation`, as F94 allows for text adjusted to the screen.
 
 ## Options
