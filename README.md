@@ -42,20 +42,19 @@ All `error`.
 
 The rules read one file of CSS at a time. They skip a value they cannot resolve there, so a clean run does not prove the rendered page passes.
 
-- **Values they cannot see.** `var()`, `calc()` and other arithmetic, Sass variables and mixins, `@apply`, and class names in your markup. Tailwind and design-token codebases set most of their spacing and color this way. Lint the compiled CSS too if your source hides values behind mixins.
+- **Values they cannot see.** `var()`, Sass variables and mixins, `@apply`, and class names in your markup. Tailwind and design-token codebases set most of their spacing and color this way. If your source hides values behind mixins, lint the compiled CSS too.
 - **`spacing-grid`**
-  - Checks px and rem only, inside `min()`, `max()` and `clamp()` but not `calc()`.
-  - Allows `-1px`, written in px, for overlapping borders and visually hidden elements. `-0.0625rem` is reported, because rem scales with the user's font size.
-  - Allows 0.01px of rounding.
-  - `rootFontSize` is one number. If your root font size changes at breakpoints, rem values on the grid at one size are off it at another.
+  - Checks only px and rem. It skips arithmetic and every function except `min()`, `max()`, and `clamp()`.
+  - Allows `-1px` for overlapping borders and visually hidden elements. It reports `-0.0625rem`, because rem scales with the user's font size.
+  - Reads `1rem` as one size, set by `rootFontSize`. If your root font size changes at breakpoints, a rem value on the grid at one size can be off it at another.
 - **`contrast-minimum`**
-  - Checks a block only when it sets both an opaque text color and a background color as literals. It skips colors with alpha, background images, selectors that contain `disabled`, and text in exactly its background color.
-  - Uses 3:1 when the block sets no font size it can read, or sets a size from 18.66px to 24px with no font weight it can read, because that text may be bold. It does not read the `font` shorthand.
+  - Checks only a block that sets both a text color and a background color. It skips colors with alpha, background images, and text in exactly its background color. It also skips a block when every selector contains `disabled` outside `:not()`.
+  - Uses 3:1 for text from 18.66px to 24px with no font weight it can read, because that text may be bold. It does not read the `font` shorthand, so a size set there counts as unknown.
 - **`focus-visible`**
-  - Exempts `<dialog>` and selectors with `[tabindex="-1"]`, which take focus only from script.
-  - Accepts an outline restored inside `@media (forced-colors: active)`, even though focus stays hidden outside that mode.
-  - Cannot see focus shown by script or markup, such as a class added on focus or `aria-activedescendant` handled in JavaScript. Disable it inline with a reason.
-- **`resize-text`** skips `font-size` inside `@media` queries on width, height or orientation, as F94 allows for text adjusted to the screen.
+  - Exempts focus on a `<dialog>` or on an element with `[tabindex="-1"]`, which the Tab key does not reach.
+  - Ignores `@media` conditions. A focus style inside `@media (forced-colors: active)` counts, even though focus stays hidden outside that mode.
+  - Reports a removed outline even when script or markup shows focus, such as a class added on focus or `aria-activedescendant`.
+- **`resize-text`** skips `font-size` inside `@media` queries on `width`, `height`, `aspect-ratio`, or `orientation`, as F94 allows for text adjusted to the screen.
 
 ## Options
 
