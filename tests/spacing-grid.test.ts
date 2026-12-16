@@ -14,6 +14,8 @@ describe("accepts", () => {
     "padding: 8PX",
     "gap: min(8px, 2vw)",
     "gap: clamp(0.5rem, 3vw, 2rem)",
+    "padding: 4.009px",
+    "padding: 3.995px",
   ])("%s", async (declaration) => {
     expect(messages(await lint(`a { ${declaration} }`))).toEqual([]);
   });
@@ -31,6 +33,7 @@ describe("reports", () => {
     ["margin : 0.375rem", ["0.375rem"]],
     ["padding: 6PX", ["6PX"]],
     ["padding: 4.5px", ["4.5px"]],
+    ["padding: 4.02px", ["4.02px"]],
     ["gap: min(6px, 2vw)", ["6px"]],
     ["gap: max(1vw, min(10px, 5vw))", ["10px"]],
     ["gap: clamp(0.3rem, 3vw, 2rem)", ["0.3rem"]],
@@ -147,4 +150,8 @@ describe("rootFontSize", () => {
     });
     expect(invalidOptionWarnings).toHaveLength(1);
   });
+});
+
+test("does not look inside calc()", async () => {
+  expect(messages(await lint("a { padding: calc(6px) }"))).toEqual([]);
 });
