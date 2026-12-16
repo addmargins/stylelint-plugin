@@ -48,6 +48,18 @@ describe("reports a focus style that removes the outline", () => {
       "outline: none !important",
     ]);
   });
+
+  test.each([
+    ["outline: var(--ring) solid blue", "--ring: 0"],
+    ["outline-style: var(--ring)", "--ring: none"],
+    ["outline: 2px solid var(--ring)", "--ring: transparent"],
+  ])("when %s reads %s", async (outline, removal) => {
+    await reports(`.l { ${outline} } .l:focus-visible { ${removal} }`, [removal]);
+  });
+
+  test("but not a custom property that no outline reads", async () => {
+    await accepts(".l { box-shadow: 0 0 0 var(--ring) blue } .l:focus-visible { --ring: 0 }");
+  });
 });
 
 describe("selectors", () => {
@@ -75,6 +87,8 @@ describe("selectors", () => {
     String.raw`.focus\:a`,
     '[tabindex="-1"]:focus',
     "main[tabindex='-1']:focus-visible",
+    "dialog:focus",
+    "dialog:where(:focus-visible):focus",
   ])("accepts %s", async (selector) => {
     await accepts(`${selector} { outline: none }`);
   });
@@ -122,11 +136,9 @@ describe("another style in the same block", () => {
 describe("another rule in the file", () => {
   test.each([
     ".checkbox, .switch { &:focus-visible { outline: none; } &:focus-visible::before { outline: 2px solid var(--color-focus); } }",
-    ".toolbar { &:has(.toolbar-input:focus-visible) { outline: 2px solid var(--c); } } .toolbar-input { &:focus-visible { outline: none; } }",
     ".search-input:focus-within { border-color: var(--accent); } .search-input input:focus-visible { outline: none; }",
     ":focus { outline: none; } :focus-visible { outline: 2px dotted #333; }",
     ".a:focus { outline: none } .a:focus { box-shadow: 0 0 2px }",
-    ".a:focus { outline: none } .b .a:focus-visible { box-shadow: 0 0 2px }",
     "input:focus { outline: none } input:focus + .box { border-color: red }",
     'input[type="radio"]:focus { outline: none } input[type=radio]:focus-visible { color: red }',
     ":is(h1, h2):focus { outline: none } :is(h1, h2):focus-visible { color: red }",
@@ -138,7 +150,6 @@ describe("another rule in the file", () => {
     ".a:focus { outline: none } :focus-visible { color: red }",
     ".a:focus { outline: none } *:focus-visible::after { outline: 1px solid }",
     ".a:focus { outline: none } :is(.a, .b):focus-visible { outline: 1px solid }",
-    ".a:focus { outline: none } .a.focused:focus-visible { outline: 1px solid }",
     "input:focus { outline: none } :is(input, select):focus + .box { color: red }",
     ".a:focus { outline: none } .a:is(:focus-visible, .open) { color: red }",
     ".a .b.c:focus { outline: none } .a .b:focus { color: red }",
@@ -147,6 +158,8 @@ describe("another rule in the file", () => {
     ".field input:focus { outline: none } .field:has(input:focus) { outline: 1px solid }",
     ".field input:focus { outline: none } .field:focus-within , .b { color: red }",
     ".field input:focus { outline: none } .field:focus-within\n, .b { color: red }",
+    '.p:focus-visible[aria-activedescendant] { outline: none } .p:focus-visible [data-active-item="true"] { outline: 2px solid blue }',
+    ".btn { &:has(input[type=radio], input[type=checkbox]) { :is(input[type=radio], input[type=checkbox]) { &:focus-visible { outline: none } } } &:has(input:focus-visible) { outline: 2px solid } }",
   ])("accepts %s", async (code) => {
     await accepts(code);
   });
@@ -173,6 +186,30 @@ describe("another rule in the file", () => {
     ["pointer focus", ".a:focus { outline: 0 } .a:focus:not(:focus-visible) { color: red }"],
     ["another removal", ".a:focus { outline: 0 } .a:focus-visible { box-shadow: none }"],
     ["one element for a bare focus", ":focus { outline: 0 } .a:focus { color: red }"],
+    ["one option of :is()", ".b:focus { outline: 0 } :is(.a, .b.c):focus-visible { color: red }"],
+    [
+      "one state",
+      ".a:focus-visible { outline: 0 } .a.is-open:focus-visible { box-shadow: 0 0 2px }",
+    ],
+    [
+      "an outline in one state",
+      ".a:focus { outline: 0 } .a.focused:focus-visible { outline: 1px solid }",
+    ],
+    ["a narrower element", "a:focus { outline: 0 } a:focus:not(.plain) { color: red }"],
+    ["another ancestor", ".h a:focus { outline: 0 } .s a:focus { background-color: red }"],
+    [
+      "an ancestor it may lack",
+      ".a:focus { outline: 0 } .b .a:focus-visible { box-shadow: 0 0 2px }",
+    ],
+    [
+      "a container it may lack",
+      ".toolbar:has(.toolbar-input:focus-visible) { outline: 2px solid } .toolbar-input:focus-visible { outline: 0 }",
+    ],
+    ["a pseudo-element", ".x:focus { outline: 0 } .x:focus::placeholder { color: red }"],
+    [
+      "a pseudo-element in another place",
+      ".x:focus { outline: 0 } .f > .x:focus::placeholder { color: red }",
+    ],
     [
       "a container of other elements",
       ".a input:focus { outline: 0 } .b:focus-within { top: 0; color: red }",
@@ -232,6 +269,10 @@ test.each([
   ["outline: none; @include x { &:focus { outline: none } }", 1],
   [".a:focus { outline: $none }", 0],
   [".@{x}:focus, @{y} { outline: none }", 1],
+  [
+    '.p { &:focus-visible { &[aria-activedescendant] { outline: none } [data-active-item="true"] { outline: 2px solid } } }',
+    0,
+  ],
 ])("reads %j in SCSS", async (code, count) => {
   expect(messages(await lint(code, { scss: true }))).toHaveLength(count);
 });
