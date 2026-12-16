@@ -50,9 +50,10 @@ The rules read one file of CSS at a time. They skip a value they cannot resolve 
   - `rootFontSize` is one number. If your root font size changes at breakpoints, rem values on the grid at one size are off it at another.
 - **`contrast-minimum`**
   - Checks a block only when it sets both an opaque text color and a background color as literals. It skips colors with alpha, background images, selectors that contain `disabled`, and text in exactly its background color.
-  - Uses 3:1 when the block sets no font size it can read.
+  - Uses 3:1 when the block sets no font size it can read, or sets a size from 18.66px to 24px with no font weight it can read, because that text may be bold. It does not read the `font` shorthand.
 - **`focus-visible`**
-  - Exempts selectors with `[tabindex="-1"]`.
+  - Exempts `<dialog>` and selectors with `[tabindex="-1"]`, which take focus only from script.
+  - Accepts an outline restored inside `@media (forced-colors: active)`, even though focus stays hidden outside that mode.
   - Cannot see focus shown by script or markup, such as a class added on focus or `aria-activedescendant` handled in JavaScript. Disable it inline with a reason.
 - **`resize-text`** skips `font-size` inside `@media` queries on width, height or orientation, as F94 allows for text adjusted to the screen.
 
