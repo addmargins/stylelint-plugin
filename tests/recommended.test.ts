@@ -1,5 +1,6 @@
 import stylelint from "stylelint";
 import { expect, test } from "vite-plus/test";
+import plugins from "../src/index.ts";
 import recommended from "../src/recommended.ts";
 
 const lint = async (code: string) => {
@@ -7,13 +8,19 @@ const lint = async (code: string) => {
   return { errored, warnings: results.flatMap(({ warnings }) => warnings) };
 };
 
-test("reports every problem as an error", async () => {
-  const resolved = await stylelint.resolveConfig("a.css", { config: recommended });
-  expect(JSON.stringify(resolved)).not.toContain("warning");
-
-  const { errored, warnings } = await lint("a { padding: 6px }");
+test("enables every rule and reports each problem as an error", async () => {
+  const { errored, warnings } = await lint(
+    [
+      "a { padding: 6px; font-size: 5vw; color: #999; background: #fff }",
+      ".a:focus { outline: none }",
+      "@media (orientation: portrait) { a { rotate: 90deg } }",
+    ].join("\n"),
+  );
   expect(errored).toBe(true);
-  expect(warnings).toMatchObject([{ rule: "addmargins/spacing-grid", severity: "error" }]);
+  expect(warnings.map(({ rule }) => rule).toSorted()).toEqual(
+    plugins.map(({ ruleName }) => ruleName).toSorted(),
+  );
+  expect(warnings.every(({ severity }) => severity === "error")).toBe(true);
 });
 
 test("accepts an inline disable", async () => {

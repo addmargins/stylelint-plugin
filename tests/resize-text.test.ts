@@ -81,3 +81,15 @@ test("message", async () => {
     '"5vw" sizes text in viewport units only, so zoom cannot enlarge it. Add a rem or em term, such as calc(1rem + 2vw). Source: WCAG 2.2 SC 1.4.4 (AA), F94 (addmargins/resize-text)',
   ]);
 });
+
+test("reports min() and max() of viewport units alone", async () => {
+  for (const value of ["min(5vw, 5vh)", "max(4vw, 4vh)"]) {
+    expect(messages(await lint(`a { font-size: ${value} }`))).toHaveLength(1);
+  }
+});
+
+test("exempts only the declaration inside the media query", async () => {
+  const code = "@media (min-width: 600px) { a { font-size: 5vw } }\nb { font-size: 5vw }";
+  const { warnings } = await lint(code);
+  expect(warnings.map(({ line }) => line)).toEqual([2]);
+});

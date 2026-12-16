@@ -34,9 +34,14 @@ describe("reports colors below 4.5:1 for normal-size text", () => {
     "font-size: 20px; font-weight: normal",
     "font-size: 20px; font-weight: 600",
     "font-size: 1.25rem; font-weight: 400",
+    "font-size: 18.65px; font-weight: bold",
+    "font-size: 23.99px; font-weight: 400",
+    "font-size: 1.49rem; font-weight: 400",
   ])("%s", async (text) => {
     const code = `a { color: #777; background: #fff; ${text} }`;
-    expect(messages(await lint(code))).toHaveLength(1);
+    const found = messages(await lint(code));
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("at least 4.5:1");
   });
 });
 
@@ -51,7 +56,8 @@ describe("accepts 3:1 when the text is large or its size is unknown", () => {
     "font-size: 20px; font-weight: lighter",
     "font-size: 0.8em",
     "font-size: var(--small)",
-    "font-size: 12px; font: 24px serif",
+    "font-size: 18.66px; font-weight: bold",
+    "font-size: 1.5rem; font-weight: 400",
   ])("%s", async (text) => {
     expect(messages(await lint(`a { color: #777; background: #fff; ${text} }`))).toEqual([]);
   });
@@ -127,6 +133,17 @@ describe("inactive components", () => {
   ])("reports %s", async (code) => {
     expect(messages(await lint(code))).toHaveLength(1);
   });
+});
+
+test("uses 3:1 around its boundary when the size is unknown", async () => {
+  expect(messages(await lint("a { color: #6d6d6d; background: #242424 }"))).toEqual([]);
+  const [message] = messages(await lint("a { color: #666666; background: #1b1b1b }"));
+  expect(message).toContain("2.99:1");
+  expect(message).toContain("at least 3:1");
+});
+
+test("does not read the font shorthand", async () => {
+  expect(messages(await lint("a { color: #777; background: #fff; font: 12px serif }"))).toEqual([]);
 });
 
 test("accepts a shape in one color, but not a faint difference", async () => {
