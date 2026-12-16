@@ -54,6 +54,7 @@ describe("accepts 3:1 when the text is large or its size is unknown", () => {
     "font-size: 20px; font-weight: lighter",
     "font-size: 0.8em",
     "font-size: var(--small)",
+    "font-size: 12px; font: 24px serif",
     "font-size: 18.66px; font-weight: bold",
     "font-size: 1.5rem; font-weight: 400",
   ])("%s", async (text) => {
@@ -138,10 +139,6 @@ test("accepts 3:1 when the size is unknown, but never rounds a lower ratio up to
   const [message] = messages(await lint("a { color: #666666; background: #1b1b1b }"));
   expect(message).toContain("2.99:1");
   expect(message).toContain("at least 3:1");
-});
-
-test("does not read the font shorthand", async () => {
-  expect(messages(await lint("a { color: #777; background: #fff; font: 12px serif }"))).toEqual([]);
 });
 
 test("accepts a shape in one color across color spaces, but not a faint difference", async () => {
