@@ -38,6 +38,24 @@ All `error`.
 | `addmargins/resize-text`      | `font-size` has a part that is not a viewport unit, such as `calc(1rem + 2vw)`.                                           | Text sized only in viewport units stays the same size when the user zooms.              | [WCAG 2.2 SC 1.4.4 (AA), F94](https://www.w3.org/WAI/WCAG22/Techniques/failures/F94)                 |
 | `addmargins/orientation`      | An `orientation` media query keeps content upright.                                                                       | Some people use a device in a fixed mount, such as on a wheelchair, and cannot turn it. | [WCAG 2.2 SC 1.3.4 (AA), ACT b33eff](https://www.w3.org/WAI/standards-guidelines/act/rules/b33eff/)  |
 
+## What the rules do not check
+
+The rules read one file of CSS at a time. They skip a value they cannot resolve there, so a clean run does not prove the rendered page passes.
+
+- **Values they cannot see.** `var()`, `calc()` and other arithmetic, Sass variables and mixins, `@apply`, and class names in your markup. Tailwind and design-token codebases set most of their spacing and color this way. Lint the compiled CSS too if your source hides values behind mixins.
+- **`spacing-grid`**
+  - Checks px and rem only, inside `min()`, `max()` and `clamp()` but not `calc()`.
+  - Allows `-1px`, written in px, for overlapping borders and visually hidden elements. `-0.0625rem` is reported, because rem scales with the user's font size.
+  - Allows 0.01px of rounding.
+  - `rootFontSize` is one number. If your root font size changes at breakpoints, rem values on the grid at one size are off it at another.
+- **`contrast-minimum`**
+  - Checks a block only when it sets both an opaque text color and a background color as literals. It skips colors with alpha, background images, selectors that contain `disabled`, and text in exactly its background color.
+  - Uses 3:1 when the block sets no font size it can read.
+- **`focus-visible`**
+  - Exempts selectors with `[tabindex="-1"]`.
+  - Cannot see focus shown by script or markup, such as a class added on focus or `aria-activedescendant` handled in JavaScript. Disable it inline with a reason.
+- **`resize-text`** skips `font-size` inside `@media` queries on width, height or orientation, as F94 allows for text adjusted to the screen.
+
 ## Options
 
 `addmargins/spacing-grid` reads `1rem` as 16px. If your project changes the root font size, set `rootFontSize`:
