@@ -155,6 +155,14 @@ describe("message", () => {
       "color: #999; background: #fff",
       '"#999" on "#fff" has a contrast of 2.84:1. Text of unknown size needs at least 3:1.',
     ],
+    [
+      "color: #999; background: #fff; font-size: 40px",
+      '"#999" on "#fff" has a contrast of 2.84:1. Large text needs at least 3:1.',
+    ],
+    [
+      "color: #999; background: #fff; font-size: 20px",
+      '"#999" on "#fff" has a contrast of 2.84:1. Text of this size, if bold, needs at least 3:1.',
+    ],
   ])("%s", async (declarations, message) => {
     expect(messages(await lint(`a { ${declarations} }`))).toEqual([
       `${message} Source: WCAG 2.2 SC 1.4.3 (AA) (addmargins/contrast-minimum)`,
