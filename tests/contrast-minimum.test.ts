@@ -129,7 +129,7 @@ describe("inactive components", () => {
   });
 });
 
-test("accepts a shape in one color, but not a faint difference", async () => {
+test("accepts a shape in one color across color spaces, but not a faint difference", async () => {
   expect(messages(await lint("a { color: #0b0c0c; background: rgb(11 12 12) }"))).toEqual([]);
   expect(messages(await lint("a { color: #0b0c0c; background: #0b0c0d }"))).toHaveLength(1);
   expect(messages(await lint("a { color: oklch(100% 0 0); background: #fff }"))).toEqual([]);

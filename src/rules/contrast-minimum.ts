@@ -90,7 +90,6 @@ export default defineRule({
 
       const ratio = wcagContrast(textColor, backgroundColor);
       // Text in the color of its background is a shape. SC 1.4.3 exempts text that nobody can see.
-      // Colors in different spaces, such as `oklch(100% 0 0)` and `#fff`, round to just above 1.
       if (ratio - 1 < sameColorTolerance) {
         continue;
       }
