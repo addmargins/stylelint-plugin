@@ -13,13 +13,21 @@ type Compound = ReadonlyArray<Node>;
 
 interface FocusStyle {
   readonly selector: Selector;
-  readonly isOutline: boolean;
+  /** The outline, when the style shows focus in no other way. */
+  readonly outline: Declaration | undefined;
 }
 
 const notOrHas = /^:(?:not|has)$/i;
 
 const outlineProperty = /^outline(?:-style|-width)?$/i;
 const removedOutline = /^(?:none|transparent|initial|unset|0(?:\.0+)?[a-z]*)$/i;
+
+/** Each outline longhand, with the values that hide the outline. The shorthand sets all three. */
+const outlineParts: ReadonlyArray<readonly [property: RegExp, hidden: RegExp]> = [
+  [/^outline(?:-style)?$/i, /^(?:none|initial|unset)$/i],
+  [/^outline(?:-width)?$/i, /^(?:initial|unset|0(?:\.0+)?[a-z]*)$/i],
+  [/^outline(?:-color)?$/i, /^transparent$/i],
+];
 
 const indicatorProperties = new Set([
   "box-shadow",
@@ -36,8 +44,17 @@ const indicatorProperties = new Set([
 const indicatorPrefixes = ["--", "background", "border", "stroke", "text-decoration"];
 const removedIndicator = /^(?:none|transparent|initial|unset|inherit|0(?:\.0+)?[a-z]*)$/i;
 
-const removesOutline = ({ value }: Declaration): boolean =>
-  valueParser(value).nodes.some((node) => node.type === "word" && removedOutline.test(node.value));
+/** The declaration that wins a longhand of the outline and hides it, such as `outline-width: 0`. */
+const hiddenOutline = (block: StyleBlock): Declaration | undefined =>
+  outlineParts
+    .map(([property, hidden]) => ({ declaration: winningDeclaration(block, property), hidden }))
+    .find(
+      ({ declaration, hidden }) =>
+        declaration !== undefined &&
+        valueParser(declaration.value).nodes.some(
+          (node) => node.type === "word" && hidden.test(node.value),
+        ),
+    )?.declaration;
 
 const isIndicator = ({ prop, value }: Declaration): boolean => {
   const property = prop.toLowerCase();
@@ -51,10 +68,9 @@ const isIndicator = ({ prop, value }: Declaration): boolean => {
 const showsMoreThanOutline = (block: StyleBlock): boolean =>
   block.hasMixin || block.declarations.some(isIndicator);
 
-const showsIndicator = (block: StyleBlock): boolean => {
-  const outline = winningDeclaration(block, outlineProperty);
-  return (outline !== undefined && !removesOutline(outline)) || showsMoreThanOutline(block);
-};
+const showsIndicator = (block: StyleBlock): boolean =>
+  (winningDeclaration(block, outlineProperty) !== undefined && !hiddenOutline(block)) ||
+  showsMoreThanOutline(block);
 
 const pseudosIn = (selector: Selector): Array<string> => {
   const pseudos: Array<string> = [];
@@ -167,21 +183,45 @@ const showsOnElement = (node: Node): boolean =>
   !selectorParser.isPseudoElement(node) || /^::?(?:before|after)$/i.test(node.value);
 
 /**
+ * Whether `removal` on `hidden` beats `outline` on `shown` for one element. Importance decides first,
+ * then the number of names stands in for specificity, then the later declaration wins. Cascade
+ * layers are not read.
+ */
+const beats = (
+  removal: Declaration,
+  hidden: Selector,
+  outline: Declaration,
+  shown: Selector,
+): boolean => {
+  if (Boolean(removal.important) !== Boolean(outline.important)) {
+    return Boolean(removal.important);
+  }
+  const names = requirementsOf(hidden.nodes).length - requirementsOf(shown.nodes).length;
+  return (
+    names > 0 ||
+    (names === 0 && (removal.source?.start?.offset ?? 0) > (outline.source?.start?.offset ?? 0))
+  );
+};
+
+/**
  * Whether the style shows focus wherever `hidden` removes it. One compound of the style holds that
  * focus: it is the focused element or an ancestor that has it inside. The compounds before it must
  * hold wherever `hidden` does, and the compounds after it reach an element that shows the focus.
  */
-const showsFocusOf = ({ isOutline, selector }: FocusStyle, hidden: Selector): boolean => {
+const showsFocusOf = (
+  { outline, selector }: FocusStyle,
+  hidden: Selector,
+  removal: Declaration,
+): boolean => {
   const before = compoundsOf(hidden);
   const subject = before.pop() ?? [];
   const compounds = compoundsOf(selector);
   const shown = compounds.at(-1) ?? [];
 
-  // A removal with more names is more specific, so it beats an outline on the same element.
   const losesOutline =
-    isOutline &&
+    outline !== undefined &&
     !shown.some((node) => selectorParser.isPseudoElement(node)) &&
-    requirementsOf(selector.nodes).length < requirementsOf(hidden.nodes).length;
+    beats(removal, hidden, outline, selector);
 
   const holdsFocus = (compound: Compound): boolean =>
     (hasOwnFocus(compound) && covers(compound, subject) && !(compound === shown && losesOutline)) ||
@@ -225,18 +265,17 @@ export default defineRule({
   },
   check: (root, report) => {
     const blocks = styleBlocks(root);
-    const shown = blocks
-      .filter(showsIndicator)
-      .flatMap((block) =>
-        block.selectors
-          .filter(hasKeyboardFocus)
-          .map((selector) => ({ isOutline: !showsMoreThanOutline(block), selector })),
-      );
+    const shown = blocks.filter(showsIndicator).flatMap((block) => {
+      const outline = showsMoreThanOutline(block)
+        ? undefined
+        : winningDeclaration(block, outlineProperty);
+      return block.selectors.filter(hasKeyboardFocus).map((selector) => ({ outline, selector }));
+    });
 
     const variables = outlineVariables(root);
     for (const block of blocks) {
       const outline =
-        winningDeclaration(block, outlineProperty) ??
+        hiddenOutline(block) ??
         block.declarations.findLast(
           ({ prop, value }) => variables.has(prop) && removedOutline.test(value.trim()),
         );
@@ -247,7 +286,7 @@ export default defineRule({
         (selector) =>
           hasKeyboardFocus(selector) &&
           isKeyboardFocusedElement(selector) &&
-          !shown.some((other) => showsFocusOf(other, selector)),
+          !shown.some((other) => showsFocusOf(other, selector, outline)),
       );
       if (hidden) {
         report(
