@@ -1,5 +1,6 @@
 import valueParser, { type Node, type WordNode } from "postcss-value-parser";
 import { defineRule } from "../rule.ts";
+import { parseValue, splitOnCommas } from "../value.ts";
 
 const gridPx = 4;
 const defaultRootFontSize = 16;
@@ -13,20 +14,8 @@ const arithmetic = /^[-+*/]$/;
 const isArithmetic = (node: Node): boolean =>
   (node.type === "div" || node.type === "word") && arithmetic.test(node.value);
 
-const splitArguments = (nodes: ReadonlyArray<Node>): Array<Array<Node>> => {
-  const groups: Array<Array<Node>> = [[]];
-  for (const node of nodes) {
-    if (node.type === "div" && node.value === ",") {
-      groups.push([]);
-    } else {
-      groups.at(-1)?.push(node);
-    }
-  }
-  return groups;
-};
-
 const standaloneWords = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
-  splitArguments(nodes)
+  splitOnCommas(nodes)
     .filter((group) => !group.some(isArithmetic))
     .flat()
     .flatMap((node) => {
@@ -54,10 +43,10 @@ export default defineRule<{ rootFontSize: number }>({
     ]);
 
     root.walkDecls(spacingProperty, (declaration) => {
-      const { prop, raws, value } = declaration;
-      const valueIndex = prop.length + (raws.between ?? "").length;
+      const { prop } = declaration;
+      const { nodes, valueIndex } = parseValue(declaration);
 
-      for (const word of standaloneWords(valueParser(raws.value?.raw ?? value).nodes)) {
+      for (const word of standaloneWords(nodes)) {
         const dimension = valueParser.unit(word.value);
         const unit = dimension && dimension.unit.toLowerCase();
         const factor = unit && pxPerUnit.get(unit);

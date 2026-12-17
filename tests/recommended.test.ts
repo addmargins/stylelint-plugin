@@ -9,7 +9,7 @@ const lint = async (code: string) => {
 };
 
 test("enables every rule and reports each problem as an error", async () => {
-  const { errored, warnings } = await lint("a { padding: 6px }");
+  const { errored, warnings } = await lint("a { padding: 6px; transition: all .2s }");
   expect(errored).toBe(true);
   expect(warnings.map(({ rule }) => rule).toSorted()).toEqual(
     plugins.map(({ ruleName }) => ruleName).toSorted(),

@@ -1,0 +1,29 @@
+import type { Declaration } from "postcss";
+import valueParser, { type Node } from "postcss-value-parser";
+
+interface ParsedValue {
+  readonly nodes: ReadonlyArray<Node>;
+  readonly source: string;
+  readonly valueIndex: number;
+}
+
+export const parseValue = ({ prop, raws, value }: Declaration): ParsedValue => {
+  const source = raws.value?.raw ?? value;
+  return {
+    nodes: valueParser(source).nodes,
+    source,
+    valueIndex: prop.length + (raws.between ?? "").length,
+  };
+};
+
+export const splitOnCommas = (nodes: ReadonlyArray<Node>): Array<Array<Node>> => {
+  const groups: Array<Array<Node>> = [[]];
+  for (const node of nodes) {
+    if (node.type === "div" && node.value === ",") {
+      groups.push([]);
+    } else {
+      groups.at(-1)?.push(node);
+    }
+  }
+  return groups;
+};
