@@ -2,20 +2,26 @@ import type { Declaration, Root } from "postcss";
 import stylelint from "stylelint";
 
 export interface Basis {
-  readonly label: "4pt grid" | "Human Interface Guidelines" | "Web Interface Guidelines";
+  readonly label: "4pt grid" | "Human Interface Guidelines" | "MDN" | "Web Interface Guidelines";
   readonly url: string;
 }
 
-interface Range {
+interface Problem {
   readonly index: number;
   readonly endIndex: number;
+  readonly fix?: () => void;
 }
 
-type Report = (node: Declaration, message: string, range?: Range) => void;
+type Report = (node: Declaration, message: string, problem?: Problem) => void;
+
+interface Context extends stylelint.RuleContext {
+  readonly fix?: boolean;
+}
 
 interface RuleDefinition<Options extends object> {
   readonly name: string;
   readonly basis: Basis;
+  readonly fixable?: true;
   readonly options?: Record<keyof Options & string, Array<stylelint.RuleOptionsPossible>>;
   readonly check: (root: Root, report: Report, options: Partial<Options>) => void;
 }
@@ -23,13 +29,14 @@ interface RuleDefinition<Options extends object> {
 export interface RulePlugin {
   readonly ruleName: string;
   readonly rule: stylelint.Rule & {
-    readonly meta: { readonly url: string; readonly basis: Basis };
+    readonly meta: { readonly url: string; readonly basis: Basis; readonly fixable?: true };
   };
 }
 
 export const defineRule = <Options extends object>({
   basis,
   check,
+  fixable,
   name,
   options,
 }: RuleDefinition<Options>): RulePlugin => {
@@ -39,7 +46,7 @@ export const defineRule = <Options extends object>({
   });
 
   const rule = Object.assign(
-    (primary: unknown, secondary: Partial<Options> = {}) =>
+    (primary: unknown, secondary: Partial<Options> = {}, context: Context = {}) =>
       (root: Root, result: stylelint.PostcssResult) => {
         const valid = stylelint.utils.validateOptions(
           result,
@@ -51,21 +58,30 @@ export const defineRule = <Options extends object>({
           return;
         }
 
+        // Stylelint 16.7 added `fix` to `report` together with `fixersData`. Older versions set
+        // `context.fix` instead, and some later ones warn when it is read.
+        const fixInsteadOfReport = !Object.hasOwn(result.stylelint, "fixersData") && context.fix;
+
         check(
           root,
-          (node, message, range) => {
+          (node, message, problem) => {
+            if (fixInsteadOfReport && problem?.fix) {
+              problem.fix();
+              return;
+            }
+
             stylelint.utils.report({
               message: messages.rejected(message),
               node,
               result,
               ruleName,
-              ...range,
+              ...problem,
             });
           },
           secondary,
         );
       },
-    { messages, meta: { basis, url: basis.url }, ruleName },
+    { messages, meta: { basis, fixable, url: basis.url }, ruleName },
   );
 
   // `createPlugin` returns a union type that hides `ruleName` and `rule`.

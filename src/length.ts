@@ -1,6 +1,6 @@
 import valueParser from "postcss-value-parser";
 
-const defaultRootFontSize = 16;
+export const defaultRootFontSize = 16;
 
 export const roundingTolerancePx = 0.01;
 
@@ -37,7 +37,9 @@ export const parseLength = (
 
 const round = (value: number): number => Number(value.toFixed(4));
 
-export const formatLength = (px: number, { pxPerUnit, unit }: Length): string =>
-  `${round(px / pxPerUnit)}${unit}`;
+export const formatLength = (
+  px: number,
+  { pxPerUnit, unit }: Pick<Length, "pxPerUnit" | "unit">,
+): string => `${round(px / pxPerUnit)}${unit}`;
 
 export const inPx = ({ px, unit }: Length): string => (unit === "px" ? "" : ` (${round(px)}px)`);

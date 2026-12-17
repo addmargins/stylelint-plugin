@@ -16,6 +16,19 @@ export const parseValue = ({ prop, raws, value }: Declaration): ParsedValue => {
   };
 };
 
+export const setValue = (declaration: Declaration, nodes: ReadonlyArray<Node>): void => {
+  const raw = valueParser.stringify([...nodes]);
+  if (declaration.raws.value) {
+    const value = valueParser.stringify([...nodes], ({ type }) =>
+      type === "comment" ? "" : undefined,
+    );
+    declaration.raws.value = { raw, value };
+    declaration.value = value;
+  } else {
+    declaration.value = raw;
+  }
+};
+
 export const splitOnCommas = (nodes: ReadonlyArray<Node>): Array<Array<Node>> => {
   const groups: Array<Array<Node>> = [[]];
   for (const node of nodes) {
