@@ -1,6 +1,6 @@
 {
   "name": "@addmargins/stylelint-plugin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Stylelint rule for the 4-point grid.",
   "keywords": [
     "4pt-grid",
