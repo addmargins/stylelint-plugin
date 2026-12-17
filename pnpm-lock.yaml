@@ -207,9 +207,6 @@ importers:
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
-      postcss-scss:
-        specifier: ^4.0.9
-        version: 4.0.9(postcss@8.5.35)
       stylelint:
         specifier: ^18.2.0
         version: 18.2.0
@@ -1251,12 +1248,6 @@ packages:
     peerDependencies:
       postcss: ^8.4.31
 
-  postcss-scss@4.0.9:
-    resolution: {integrity: sha512-AjKOeiwAitL/MXxQW2DliT28EKukvvbEWx3LBmJIRN8KfBGZbRTxNYW0kSqi1COiTZ57nZ9NW06S6ux//N1c9A==}
-    engines: {node: '>=12.0'}
-    peerDependencies:
-      postcss: ^8.4.29
-
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
@@ -2068,10 +2059,6 @@ snapshots:
   pngjs@7.0.0: {}
 
   postcss-safe-parser@7.1.0(postcss@8.5.35):
-    dependencies:
-      postcss: 8.5.35
-
-  postcss-scss@4.0.9(postcss@8.5.35):
     dependencies:
       postcss: 8.5.35
 
