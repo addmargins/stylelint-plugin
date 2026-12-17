@@ -1,10 +1,16 @@
-import valueParser, { type Node, type WordNode } from "postcss-value-parser";
+import type { Node, WordNode } from "postcss-value-parser";
+import {
+  formatLength,
+  inPx,
+  parseLength,
+  type RootFontSize,
+  rootFontSizeOption,
+  roundingTolerancePx,
+} from "../length.ts";
 import { defineRule } from "../rule.ts";
 import { parseValue, splitOnCommas } from "../value.ts";
 
 const gridPx = 4;
-const defaultRootFontSize = 16;
-const roundingTolerancePx = 0.01;
 
 const spacingProperty =
   /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$|^border-spacing$/i;
@@ -25,47 +31,35 @@ const standaloneWords = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
       return node.type === "word" ? [node] : [];
     });
 
-const round = (value: number): number => Number(value.toFixed(4));
-
-export default defineRule<{ rootFontSize: number }>({
+export default defineRule<RootFontSize>({
   name: "spacing-grid",
   basis: {
     label: "4pt grid",
     url: "https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units",
   },
-  options: {
-    rootFontSize: [(value) => typeof value === "number" && value > 0],
-  },
-  check: (root, report, { rootFontSize = defaultRootFontSize }) => {
-    const pxPerUnit = new Map([
-      ["px", 1],
-      ["rem", rootFontSize],
-    ]);
-
+  options: rootFontSizeOption,
+  check: (root, report, options) => {
     root.walkDecls(spacingProperty, (declaration) => {
       const { prop } = declaration;
       const { nodes, valueIndex } = parseValue(declaration);
 
       for (const word of standaloneWords(nodes)) {
-        const dimension = valueParser.unit(word.value);
-        const unit = dimension && dimension.unit.toLowerCase();
-        const factor = unit && pxPerUnit.get(unit);
-        if (!factor) {
+        const length = parseLength(word.value, options);
+        if (!length) {
           continue;
         }
 
-        const px = Number(dimension.number) * factor;
+        const { px } = length;
         const isOnGrid = Math.abs(px - Math.round(px / gridPx) * gridPx) < roundingTolerancePx;
         if (isOnGrid) {
           continue;
         }
 
-        const inPx = unit === "px" ? "" : ` (${round(px)}px)`;
-        const lower = round((Math.floor(px / gridPx) * gridPx) / factor);
-        const upper = round((Math.ceil(px / gridPx) * gridPx) / factor);
+        const lower = formatLength(Math.floor(px / gridPx) * gridPx, length);
+        const upper = formatLength(Math.ceil(px / gridPx) * gridPx, length);
         report(
           declaration,
-          `"${word.value}"${inPx} in "${prop}" is off the 4px grid. Use ${lower}${unit} or ${upper}${unit}.`,
+          `"${word.value}"${inPx(length)} in "${prop}" is off the 4px grid. Use ${lower} or ${upper}.`,
           { endIndex: valueIndex + word.sourceEndIndex, index: valueIndex + word.sourceIndex },
         );
       }
