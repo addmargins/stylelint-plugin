@@ -30,9 +30,9 @@ Run `pnpm stylelint "**/*.css"`.
 
 All `error`.
 
-| Rule                      | Enforces                                                 | Why                                                    | Source                                                                                               |
-| ------------------------- | -------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `addmargins/spacing-grid` | `margin`, `padding`, and `gap` are **multiples of 4px**. | One spacing scale keeps the UI consistent and aligned. | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units) |
+| Rule                      | Enforces                                                                   | Why                                                    | Source                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `addmargins/spacing-grid` | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**. | One spacing scale keeps the UI consistent and aligned. | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units) |
 
 ## Options
 

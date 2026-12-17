@@ -5,7 +5,8 @@ const gridPx = 4;
 const defaultRootFontSize = 16;
 const roundingTolerancePx = 0.01;
 
-const spacingProperty = /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$/i;
+const spacingProperty =
+  /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$|^border-spacing$/i;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
 const arithmetic = /^[-+*/%]$/;
 

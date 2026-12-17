@@ -59,6 +59,7 @@ test.each([
   "grid-gap",
   "grid-row-gap",
   "grid-column-gap",
+  "border-spacing",
 ])("checks %s", async (property) => {
   expect(messages(await lint(`a { ${property}: 6px }`))).toHaveLength(1);
 });
