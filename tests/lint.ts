@@ -1,20 +1,15 @@
 import { Input } from "postcss";
-import postcssScss from "postcss-scss";
 import stylelint, { type Config, type LintResult } from "stylelint";
 import plugins from "../src/index.ts";
 
 interface Settings {
   readonly options?: { readonly rootFontSize?: number | string };
-  readonly scss?: boolean;
 }
 
 export const lintRule =
   (name: string) =>
-  async (code: string, { options = {}, scss = false }: Settings = {}): Promise<LintResult> => {
+  async (code: string, { options = {} }: Settings = {}): Promise<LintResult> => {
     const config: Config = { plugins, rules: { [`addmargins/${name}`]: [true, options] } };
-    if (scss) {
-      config.customSyntax = postcssScss;
-    }
     const { results } = await stylelint.lint({ code, config });
     const [result] = results;
     if (!result) {

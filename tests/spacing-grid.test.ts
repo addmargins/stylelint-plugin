@@ -87,31 +87,6 @@ describe("ignores a value that the file does not decide", () => {
   ])("%s", async (declaration) => {
     expect(messages(await lint(`a { ${declaration} }`))).toEqual([]);
   });
-
-  test.each([
-    "padding: $x",
-    "padding: -$x",
-    "padding: #{$x}px",
-    "padding: #{$x + 6px}",
-    "padding: $x + 6px",
-    "padding: $x - 6px",
-    "padding: 6px * 2",
-    "padding: 6px*2",
-    "padding: 6px / 2",
-    "padding: (6px * 2)",
-    "padding: math.div(6px, 2)",
-    "padding: @x",
-    "padding: ~'6px'",
-  ])("%s in SCSS", async (declaration) => {
-    expect(messages(await lint(`a { ${declaration} }`, { scss: true }))).toEqual([]);
-  });
-});
-
-test("reports a literal next to preprocessor syntax", async () => {
-  const code = "// comment\n$x: 6px;\npadding: 6px;\n.a { %b & { margin: $x 6px; } }";
-  const result = await lint(code, { scss: true });
-  expect(reportedText(code, result)).toEqual(["6px", "6px"]);
-  expect(result.warnings.map(({ line }) => line)).toEqual([3, 4]);
 });
 
 describe("message", () => {

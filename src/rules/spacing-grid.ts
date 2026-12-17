@@ -8,7 +8,7 @@ const roundingTolerancePx = 0.01;
 const spacingProperty =
   /^(?:margin|padding)(?:-|$)|^(?:grid-)?(?:row-|column-)?gap$|^border-spacing$/i;
 const comparisonFunction = /^(?:min|max|clamp)$/i;
-const arithmetic = /^[-+*/%]$/;
+const arithmetic = /^[-+*/]$/;
 
 const isArithmetic = (node: Node): boolean =>
   (node.type === "div" || node.type === "word") && arithmetic.test(node.value);
