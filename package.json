@@ -1,13 +1,15 @@
 {
   "name": "@addmargins/stylelint-plugin",
   "version": "0.1.0",
-  "description": "Stylelint rule for the 4-point grid.",
+  "description": "Small, opinionated Stylelint preset of design principles, each with a source.",
   "keywords": [
     "4pt-grid",
     "css",
+    "design-principles",
     "stylelint",
     "stylelint-config",
-    "stylelint-plugin"
+    "stylelint-plugin",
+    "transition"
   ],
   "bugs": {
     "url": "https://github.com/addmargins/stylelint-plugin/issues"

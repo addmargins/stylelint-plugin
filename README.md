@@ -1,6 +1,6 @@
 # @addmargins/stylelint-plugin
 
-Stylelint rule for the 4-point grid.
+Small, opinionated Stylelint preset of design principles, each with a source.
 
 ## Usage
 
@@ -30,9 +30,10 @@ Run `pnpm stylelint "**/*.css"`.
 
 All `error`.
 
-| Rule                      | Enforces                                                                   | Why                                                    | Source                                                                                               |
-| ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `addmargins/spacing-grid` | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**. | One spacing scale keeps the UI consistent and aligned. | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units) |
+| Rule                           | Enforces                                                                                      | Why                                                     | Source                                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.  | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units) |
+| `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank. | [Web Interface Guidelines](https://vercel.com/design/guidelines#never-transition-all)                |
 
 ## Options
 
