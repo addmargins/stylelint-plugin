@@ -111,6 +111,43 @@ describe("judges the last declaration in a block", () => {
   });
 });
 
+describe("variables", () => {
+  const options = { variables: ["--lead", "/^--text-/"] };
+
+  test.each([
+    [":root { --lead: 10px }", ["10px"]],
+    ["@theme { --text-sm: 0.6rem }", ["0.6rem"]],
+    ["html { --text-sm: 10px }", ["10px"]],
+    [":root { --lead: 600 10px/14px a }", ["10px"]],
+    [":root { --text-xs: 10px; --text-sm: 12px }", ["10px"]],
+    ["a { --text-sm: 10px; font-size: 12px }", ["10px"]],
+    ["a { font-size: 10px; --text-sm: 12px }", ["10px"]],
+  ])("reports %s", async (code, expected) => {
+    expect(reportedText(code, await lint(code, { options }))).toEqual(expected);
+  });
+
+  test.each([
+    ":root { --text-sm: 11px }",
+    ":root { --text-sm: 0 }",
+    ":root { --text-sm: clamp(10px, 2vw, 16px) }",
+    ":root { --space: 10px }",
+    "a { background-size: 10px }",
+  ])("accepts %s", async (code) => {
+    expect(messages(await lint(code, { options }))).toEqual([]);
+  });
+
+  test("names the variable in the message", async () => {
+    expect(messages(await lint(":root { --text-sm: 0.6rem }", { options }))).toEqual([
+      '"0.6rem" (9.6px) in "--text-sm" is smaller than 11px. Use 0.6875rem or larger. (addmargins/min-font-size)',
+    ]);
+  });
+
+  test.each(["lead", "--text-*", "/(/"])("rejects %j", async (variable) => {
+    const { invalidOptionWarnings } = await lint("a {}", { options: { variables: [variable] } });
+    expect(invalidOptionWarnings).toHaveLength(1);
+  });
+});
+
 describe("rootFontSize", () => {
   test("converts rem", async () => {
     const code = "a { font-size: 1rem } b { font-size: 1.1rem }";

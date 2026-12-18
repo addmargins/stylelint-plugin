@@ -3,7 +3,10 @@ import stylelint, { type Config, type LintResult } from "stylelint";
 import plugins from "../src/index.ts";
 
 interface Settings {
-  readonly options?: { readonly rootFontSize?: number | string };
+  readonly options?: {
+    readonly rootFontSize?: number | string;
+    readonly variables?: string | ReadonlyArray<string>;
+  };
 }
 
 const ruleConfig = (name: string, { options = {} }: Settings): Config => ({

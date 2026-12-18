@@ -25,7 +25,7 @@ describe("accepts", () => {
   });
 });
 
-test.each(["--font-size", "line-height", "letter-spacing", "font-size-adjust"])(
+test.each(["--font-size", "--text-sm", "line-height", "letter-spacing", "font-size-adjust"])(
   "ignores %s",
   async (property) => {
     expect(messages(await lint(`a { ${property}: 14px }`))).toEqual([]);
@@ -126,6 +126,64 @@ describe("fixes", () => {
     const code =
       "a {\n  /* stylelint-disable-next-line addmargins/no-px-font-size */\n  font-size: 14px;\n}";
     expect(await fix(code)).toBe(code);
+  });
+});
+
+describe("variables", () => {
+  const code = `:root {
+  --lead: 20px;
+  --text-sm: 13px;
+  --text-lg: clamp(16px, /* c */ 2vw, 20px) !important;
+  --space: 8px;
+}`;
+
+  test.each([
+    ["--lead", ["20px"]],
+    [
+      ["--lead", "--text-sm"],
+      ["20px", "13px"],
+    ],
+    [["/^--text-/"], ["13px", "16px", "20px"]],
+    [["--text-sm", "/^--text-sm$/"], ["13px"]],
+    [["--text"], []],
+    [[], []],
+  ])("checks %j", async (variables, expected) => {
+    expect(reportedText(code, await lint(code, { options: { variables } }))).toEqual(expected);
+  });
+
+  test("checks no property that a regular expression matches", async () => {
+    const options = { variables: ["/size/"] };
+    expect(messages(await lint("a { background-size: 14px }", { options }))).toEqual([]);
+  });
+
+  test("names the variable in the message", async () => {
+    const options = { variables: ["--text-sm"] };
+    expect(messages(await lint(code, { options }))).toEqual([
+      '"13px" in "--text-sm" ignores the user\'s font size setting. Use 0.8125rem. (addmargins/no-px-font-size)',
+    ]);
+  });
+
+  test.each([
+    [
+      code,
+      {},
+      code
+        .replace("13px", "0.8125rem")
+        .replace("16px", "1rem")
+        .replace("2vw, 20px", "2vw, 1.25rem"),
+    ],
+    ["@theme { --text-sm:13px }", {}, "@theme { --text-sm:0.8125rem }"],
+    [":root, :host { --text-sm: 13px }", {}, ":root, :host { --text-sm: 0.8125rem }"],
+    [":root { --text-sm: 13px }", { rootFontSize: 10 }, ":root { --text-sm: 1.3rem }"],
+  ])("fixes %s with %j", async (source, options, expected) => {
+    expect(await fix(source, { options: { ...options, variables: ["/^--text-/"] } })).toBe(
+      expected,
+    );
+  });
+
+  test.each(["text-sm", "--text-*", "/^--text-", "/(/", ""])("rejects %j", async (variable) => {
+    const { invalidOptionWarnings } = await lint(code, { options: { variables: [variable] } });
+    expect(invalidOptionWarnings).toHaveLength(1);
   });
 });
 
