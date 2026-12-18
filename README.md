@@ -34,11 +34,14 @@ All `error`.
 | ------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.  | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units)                       |
 | `addmargins/min-font-size`     | `font-size` is **11px or larger**.                                                            | Smaller text is hard to read.                           | [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/typography#Ensuring-legibility) |
+| `addmargins/no-px-font-size`   | `font-size` is **not in px**.                                                                 | px ignores the default font size set in the browser.    | [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size#pixels)                              |
 | `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank. | [Web Interface Guidelines](https://vercel.com/design/guidelines#never-transition-all)                                      |
+
+`stylelint --fix` changes px font sizes to rem.
 
 ## Options
 
-`addmargins/spacing-grid` and `addmargins/min-font-size` read `1rem` as 16px. If your project changes the root font size, set `rootFontSize`:
+`addmargins/spacing-grid`, `addmargins/min-font-size`, and `addmargins/no-px-font-size` read `1rem` as 16px. If your project changes the root font size, set `rootFontSize`:
 
 ```js
 export default {
@@ -46,6 +49,7 @@ export default {
   rules: {
     "addmargins/spacing-grid": [true, { rootFontSize: 10 }],
     "addmargins/min-font-size": [true, { rootFontSize: 10 }],
+    "addmargins/no-px-font-size": [true, { rootFontSize: 10 }],
   },
 };
 ```

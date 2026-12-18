@@ -1,5 +1,4 @@
-import type { Declaration } from "postcss";
-import type { Node } from "postcss-value-parser";
+import { beforeLineHeight, fontSizeProperty, setsRootFontSize } from "../font-size.ts";
 import {
   formatLength,
   inPx,
@@ -13,17 +12,6 @@ import { isLastInBlock, parseValue } from "../value.ts";
 
 const minPx = 11;
 const hiddenTextPx = 1;
-
-const fontSizeProperty = /^font(?:-size)?$/i;
-const rootSelector = /^(?:html|:root)[^\s>+~]*$/i;
-
-const setsRootFontSize = ({ parent }: Declaration): boolean =>
-  parent?.type === "rule" && parent.selectors.every((selector) => rootSelector.test(selector));
-
-const beforeLineHeight = (nodes: ReadonlyArray<Node>): ReadonlyArray<Node> => {
-  const slash = nodes.findIndex(({ type, value }) => type === "div" && value === "/");
-  return slash === -1 ? nodes : nodes.slice(0, slash);
-};
 
 export default defineRule<RootFontSize>({
   name: "min-font-size",
