@@ -1,6 +1,6 @@
 # @addmargins/stylelint-plugin
 
-Small, opinionated Stylelint preset of design principles, each with a source.
+Small, opinionated Stylelint preset of design principles.
 
 ## Usage
 
@@ -23,19 +23,18 @@ Run `pnpm stylelint "**/*.css"`.
 ## Principles
 
 - **Error, never warn.** Warnings get ignored. Every rule is an error: fix it or disable it inline. Unused disable comments are errors too.
-- **Every rule has a source.** The error message names it.
 - **Works in any project.** The rules read only your CSS. They need no class names, design tokens, or required options.
 
 ## Rules
 
 All `error`.
 
-| Rule                           | Enforces                                                                                      | Why                                                     | Source                                                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.  | [4pt grid](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units)                       |
-| `addmargins/min-font-size`     | `font-size` is **11px or larger**.                                                            | Smaller text is hard to read.                           | [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/typography#Ensuring-legibility) |
-| `addmargins/no-px-font-size`   | `font-size` is **not in px**.                                                                 | px ignores the default font size set in the browser.    | [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size#pixels)                              |
-| `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank. | [Web Interface Guidelines](https://vercel.com/design/guidelines#never-transition-all)                                      |
+| Rule                           | Enforces                                                                                      | Why                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.         |
+| `addmargins/min-font-size`     | `font-size` is **11px or larger**.                                                            | Text should be a size that most people can read easily.        |
+| `addmargins/no-px-font-size`   | `font-size` is **not in px**.                                                                 | Font sizes should be relative to the user's default font size. |
+| `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank.        |
 
 `stylelint --fix` changes px font sizes to rem.
 

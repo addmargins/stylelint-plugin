@@ -27,10 +27,6 @@ const turnsOff = (layer: ReadonlyArray<Node>): boolean =>
 
 export default defineRule({
   name: "no-transition-all",
-  basis: {
-    label: "Web Interface Guidelines",
-    url: "https://vercel.com/design/guidelines#never-transition-all",
-  },
   check: (root, report) => {
     root.walkDecls(transitionProperty, (declaration) => {
       if (!isLastInBlock(declaration, transitionProperty)) {

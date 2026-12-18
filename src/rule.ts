@@ -1,11 +1,6 @@
 import type { Declaration, Root } from "postcss";
 import stylelint from "stylelint";
 
-export interface Basis {
-  readonly label: "4pt grid" | "Human Interface Guidelines" | "MDN" | "Web Interface Guidelines";
-  readonly url: string;
-}
-
 interface Problem {
   readonly index: number;
   readonly endIndex: number;
@@ -20,7 +15,6 @@ interface Context extends stylelint.RuleContext {
 
 interface RuleDefinition<Options extends object> {
   readonly name: string;
-  readonly basis: Basis;
   readonly fixable?: true;
   readonly options?: Record<keyof Options & string, Array<stylelint.RuleOptionsPossible>>;
   readonly check: (root: Root, report: Report, options: Partial<Options>) => void;
@@ -29,12 +23,11 @@ interface RuleDefinition<Options extends object> {
 export interface RulePlugin {
   readonly ruleName: string;
   readonly rule: stylelint.Rule & {
-    readonly meta: { readonly url: string; readonly basis: Basis; readonly fixable?: true };
+    readonly meta: { readonly url: string; readonly fixable?: true };
   };
 }
 
 export const defineRule = <Options extends object>({
-  basis,
   check,
   fixable,
   name,
@@ -42,7 +35,7 @@ export const defineRule = <Options extends object>({
 }: RuleDefinition<Options>): RulePlugin => {
   const ruleName = `addmargins/${name}`;
   const messages = stylelint.utils.ruleMessages(ruleName, {
-    rejected: (problem: string) => `${problem} Source: ${basis.label}`,
+    rejected: (problem: string) => problem,
   });
 
   const rule = Object.assign(
@@ -81,7 +74,11 @@ export const defineRule = <Options extends object>({
           secondary,
         );
       },
-    { messages, meta: { basis, fixable, url: basis.url }, ruleName },
+    {
+      messages,
+      meta: { fixable, url: "https://github.com/addmargins/stylelint-plugin#rules" },
+      ruleName,
+    },
   );
 
   // `createPlugin` returns a union type that hides `ruleName` and `rule`.
