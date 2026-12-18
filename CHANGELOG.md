@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/addmargins/stylelint-plugin/compare/v0.2.0...v0.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* stop citing a source for each rule ([#17](https://github.com/addmargins/stylelint-plugin/issues/17)) ([c02f3f4](https://github.com/addmargins/stylelint-plugin/commit/c02f3f460ccd2ca6c6bdec02e67ccd1494d12cfd))
+
 ## [0.2.0](https://github.com/addmargins/stylelint-plugin/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
