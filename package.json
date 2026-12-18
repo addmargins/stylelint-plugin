@@ -1,7 +1,7 @@
 {
   "name": "@addmargins/stylelint-plugin",
   "version": "0.2.0",
-  "description": "Small, opinionated Stylelint preset of design principles, each with a source.",
+  "description": "Small, opinionated Stylelint preset of design principles.",
   "keywords": [
     "4pt-grid",
     "css",

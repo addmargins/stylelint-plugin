@@ -144,7 +144,7 @@ describe("message", () => {
     ],
   ])("%s", async (declaration, message) => {
     expect(messages(await lint(`a { ${declaration} }`))).toEqual([
-      `${message} Source: Human Interface Guidelines (addmargins/min-font-size)`,
+      `${message} (addmargins/min-font-size)`,
     ]);
   });
 });

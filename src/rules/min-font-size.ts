@@ -15,10 +15,6 @@ const hiddenTextPx = 1;
 
 export default defineRule<RootFontSize>({
   name: "min-font-size",
-  basis: {
-    label: "Human Interface Guidelines",
-    url: "https://developer.apple.com/design/human-interface-guidelines/typography#Ensuring-legibility",
-  },
   options: rootFontSizeOption,
   check: (root, report, options) => {
     root.walkDecls(fontSizeProperty, (declaration) => {

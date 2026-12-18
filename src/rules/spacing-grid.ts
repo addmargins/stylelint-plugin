@@ -33,10 +33,6 @@ const standaloneWords = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
 
 export default defineRule<RootFontSize>({
   name: "spacing-grid",
-  basis: {
-    label: "4pt grid",
-    url: "https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units",
-  },
   options: rootFontSizeOption,
   check: (root, report, options) => {
     root.walkDecls(spacingProperty, (declaration) => {

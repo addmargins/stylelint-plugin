@@ -80,7 +80,7 @@ describe("message", () => {
     ],
   ])("%s with %j", async (code, options, message) => {
     expect(messages(await lint(code, { options }))).toEqual([
-      `${message} Source: MDN (addmargins/no-px-font-size)`,
+      `${message} (addmargins/no-px-font-size)`,
     ]);
   });
 });

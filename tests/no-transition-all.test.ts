@@ -132,7 +132,7 @@ describe("message", () => {
     ],
   ])("%s", async (declaration, message) => {
     expect(messages(await lint(`a { ${declaration} }`))).toEqual([
-      `${message} Source: Web Interface Guidelines (addmargins/no-transition-all)`,
+      `${message} (addmargins/no-transition-all)`,
     ]);
   });
 });

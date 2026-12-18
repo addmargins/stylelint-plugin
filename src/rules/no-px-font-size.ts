@@ -20,10 +20,6 @@ const words = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
 
 export default defineRule<RootFontSize>({
   name: "no-px-font-size",
-  basis: {
-    label: "MDN",
-    url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-size#pixels",
-  },
   fixable: true,
   options: rootFontSizeOption,
   check: (root, report, options) => {
