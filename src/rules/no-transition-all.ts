@@ -1,7 +1,6 @@
-import type { Declaration } from "postcss";
 import valueParser, { type Node } from "postcss-value-parser";
 import { defineRule } from "../rule.ts";
-import { parseValue, splitOnCommas } from "../value.ts";
+import { isLastInBlock, parseValue, splitOnCommas } from "../value.ts";
 
 const transitionProperty = /^transition(?:-property)?$/i;
 const easings = ["ease", "ease-in", "ease-in-out", "ease-out", "linear", "step-end", "step-start"];
@@ -26,11 +25,6 @@ const namesNoProperty = (node: Node): boolean =>
 const turnsOff = (layer: ReadonlyArray<Node>): boolean =>
   layer.some(isTime) && !layer.some(isNonZeroTime);
 
-const isLastInBlock = (declaration: Declaration): boolean =>
-  declaration.parent?.nodes.findLast(
-    (node) => node.type === "decl" && transitionProperty.test(node.prop),
-  ) === declaration;
-
 export default defineRule({
   name: "no-transition-all",
   basis: {
@@ -39,7 +33,7 @@ export default defineRule({
   },
   check: (root, report) => {
     root.walkDecls(transitionProperty, (declaration) => {
-      if (!isLastInBlock(declaration)) {
+      if (!isLastInBlock(declaration, transitionProperty)) {
         return;
       }
 

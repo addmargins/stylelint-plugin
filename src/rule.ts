@@ -2,7 +2,7 @@ import type { Declaration, Root } from "postcss";
 import stylelint from "stylelint";
 
 export interface Basis {
-  readonly label: "4pt grid" | "Web Interface Guidelines";
+  readonly label: "4pt grid" | "Human Interface Guidelines" | "Web Interface Guidelines";
   readonly url: string;
 }
 

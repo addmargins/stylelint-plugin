@@ -27,3 +27,7 @@ export const splitOnCommas = (nodes: ReadonlyArray<Node>): Array<Array<Node>> =>
   }
   return groups;
 };
+
+export const isLastInBlock = (declaration: Declaration, property: RegExp): boolean =>
+  declaration.parent?.nodes.findLast((node) => node.type === "decl" && property.test(node.prop)) ===
+  declaration;

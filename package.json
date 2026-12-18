@@ -9,7 +9,8 @@
     "stylelint",
     "stylelint-config",
     "stylelint-plugin",
-    "transition"
+    "transition",
+    "typography"
   ],
   "bugs": {
     "url": "https://github.com/addmargins/stylelint-plugin/issues"
