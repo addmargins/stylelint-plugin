@@ -29,12 +29,12 @@ Run `pnpm stylelint "**/*.css"`.
 
 All `error`.
 
-| Rule                           | Enforces                                                                                      | Why                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.  |
-| `addmargins/min-font-size`     | `font-size` is **11px or larger**.                                                            | Smaller text is hard to read.                           |
-| `addmargins/no-px-font-size`   | `font-size` is **not in px**.                                                                 | px ignores the default font size set in the browser.    |
-| `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank. |
+| Rule                           | Enforces                                                                                      | Why                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `addmargins/spacing-grid`      | `margin`, `padding`, `gap`, and `border-spacing` are **multiples of 4px**.                    | One spacing scale keeps the UI consistent and aligned.         |
+| `addmargins/min-font-size`     | `font-size` is **11px or larger**.                                                            | Text should be a size that most people can read easily.        |
+| `addmargins/no-px-font-size`   | `font-size` is **not in px**.                                                                 | Font sizes should be relative to the user's default font size. |
+| `addmargins/no-transition-all` | `transition` and `transition-property` **list properties**, with no written or implied `all`. | `all` can animate layout properties, which causes jank.        |
 
 `stylelint --fix` changes px font sizes to rem.
 
