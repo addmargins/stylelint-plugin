@@ -52,3 +52,17 @@ export default {
   },
 };
 ```
+
+If your project keeps font sizes in variables, list them in `variables`, as names or regular expressions. `addmargins/min-font-size` and `addmargins/no-px-font-size` then check them too:
+
+```js
+const variables = ["--lead", "/^--font-size-/"];
+
+export default {
+  extends: ["@addmargins/stylelint-plugin/recommended"],
+  rules: {
+    "addmargins/min-font-size": [true, { variables }],
+    "addmargins/no-px-font-size": [true, { variables }],
+  },
+};
+```

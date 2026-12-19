@@ -1,28 +1,34 @@
-import { beforeLineHeight, fontSizeProperty, setsRootFontSize } from "../font-size.ts";
 import {
-  formatLength,
-  inPx,
-  parseLength,
-  type RootFontSize,
-  rootFontSizeOption,
-  roundingTolerancePx,
-} from "../length.ts";
+  beforeLineHeight,
+  type FontSizeOptions,
+  fontSizeOptions,
+  fontSizeProperty,
+  fontSizeTest,
+  setsRootFontSize,
+} from "../font-size.ts";
+import { formatLength, inPx, parseLength, roundingTolerancePx } from "../length.ts";
 import { defineRule } from "../rule.ts";
 import { isLastInBlock, parseValue } from "../value.ts";
 
 const minPx = 11;
 const hiddenTextPx = 1;
 
-export default defineRule<RootFontSize>({
+export default defineRule<FontSizeOptions>({
   name: "min-font-size",
-  options: rootFontSizeOption,
+  options: fontSizeOptions,
   check: (root, report, options) => {
-    root.walkDecls(fontSizeProperty, (declaration) => {
-      if (setsRootFontSize(declaration) || !isLastInBlock(declaration, fontSizeProperty)) {
+    const isFontSize = fontSizeTest(options);
+
+    root.walkDecls((declaration) => {
+      const { prop } = declaration;
+      if (
+        !isFontSize(prop) ||
+        setsRootFontSize(declaration) ||
+        (fontSizeProperty.test(prop) && !isLastInBlock(declaration, fontSizeProperty))
+      ) {
         return;
       }
 
-      const { prop } = declaration;
       const { nodes, valueIndex } = parseValue(declaration);
 
       for (const { sourceEndIndex, sourceIndex, type, value } of beforeLineHeight(nodes)) {

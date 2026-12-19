@@ -1,12 +1,12 @@
 import type { Node, WordNode } from "postcss-value-parser";
-import { beforeLineHeight, fontSizeProperty, rootScope } from "../font-size.ts";
 import {
-  defaultRootFontSize,
-  formatLength,
-  parseLength,
-  type RootFontSize,
-  rootFontSizeOption,
-} from "../length.ts";
+  beforeLineHeight,
+  type FontSizeOptions,
+  fontSizeOptions,
+  fontSizeTest,
+  rootScope,
+} from "../font-size.ts";
+import { defaultRootFontSize, formatLength, parseLength } from "../length.ts";
 import { defineRule } from "../rule.ts";
 import { parseValue, setValue } from "../value.ts";
 
@@ -18,13 +18,19 @@ const words = (nodes: ReadonlyArray<Node>): Array<WordNode> =>
     return node.type === "word" ? [node] : [];
   });
 
-export default defineRule<RootFontSize>({
+export default defineRule<FontSizeOptions>({
   name: "no-px-font-size",
   fixable: true,
-  options: rootFontSizeOption,
+  options: fontSizeOptions,
   check: (root, report, options) => {
-    root.walkDecls(fontSizeProperty, (declaration) => {
+    const isFontSize = fontSizeTest(options);
+
+    root.walkDecls((declaration) => {
       const { prop } = declaration;
+      if (!isFontSize(prop)) {
+        return;
+      }
+
       const { nodes, valueIndex } = parseValue(declaration);
       const scope = rootScope(declaration);
       // rem in the root's own font-size refers to the initial font size.
